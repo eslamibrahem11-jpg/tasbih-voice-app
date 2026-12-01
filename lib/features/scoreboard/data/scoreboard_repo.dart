@@ -103,9 +103,28 @@ class ScoreboardRepository {
       return 'تمت إضافة الصديق في الوضع التجريبي (اربط Supabase للتزامن الحقيقي)';
     }
 
+    final clean = inviteCode.trim().toUpperCase();
+    if (clean.isEmpty) {
+      return 'اكتب كود الدعوة الأول.';
+    }
     final client = Supabase.instance.client;
-    await client.rpc('add_friend_by_code', params: {'code': inviteCode.trim()});
-    return 'تمت إضافة صديقك لقائمة التنافس بنجاح';
+    if (client.auth.currentUser == null) {
+      return 'سجّل دخولك الأول عشان تقدر تضيف أصحابك.';
+    }
+    try {
+      await client.rpc('add_friend_by_code', params: {'code': clean});
+      return 'تمت إضافة صديقك لقائمة التنافس بنجاح 🎉';
+    } on PostgrestException catch (e) {
+      if (e.message.contains('Invite code not found')) {
+        return 'الكود ده مش موجود — تأكد إن صديقك عمل حساب وهات كوده الصح.';
+      }
+      if (e.message.contains('friendships_check')) {
+        return 'ده كودك إنت! ابعته لصاحبك وخد الكود بتاعه.';
+      }
+      return 'تعذرت الإضافة: ${e.message}';
+    } catch (e) {
+      return 'حصل خطأ أثناء الإضافة: $e';
+    }
   }
 }
 
