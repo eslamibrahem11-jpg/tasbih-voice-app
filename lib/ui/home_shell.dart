@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import '../features/prayer_times/ui/prayer_screen.dart';
+import '../features/qibla/ui/qibla_screen.dart';
+import '../features/scoreboard/ui/scoreboard_screen.dart';
+import '../features/tasbih/ui/tasbih_screen.dart';
+
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  static const _screens = [
+    TasbihScreen(),
+    PrayerScreen(),
+    QiblaScreen(),
+    ScoreboardScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(index: _index, children: _screens),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) => setState(() => _index = i),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.mic_none_rounded),
+            selectedIcon: Icon(Icons.mic_rounded),
+            label: 'التسبيح',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.access_time_rounded),
+            selectedIcon: Icon(Icons.access_time_filled_rounded),
+            label: 'المواقيت',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore_rounded),
+            label: 'القبلة',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.emoji_events_outlined),
+            selectedIcon: Icon(Icons.emoji_events_rounded),
+            label: 'المتصدرين',
+          ),
+        ],
+      ),
+    );
+  }
+}

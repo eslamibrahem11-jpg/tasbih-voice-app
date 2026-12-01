@@ -1,0 +1,281 @@
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+import '../../../core/services/haptic_service.dart';
+import '../../../core/services/notification_service.dart';
+import '../../../core/utils/arabic_normalizer.dart';
+import '../../scoreboard/data/scoreboard_repo.dart';
+import '../data/dhikr_presets.dart';
+
+class TasbihState {
+  final DhikrPreset activeDhikr;
+  final int count;
+  final int target;
+  final int todayTotal;
+  final bool isListening;
+  final bool vibrationEnabled;
+  final bool notificationsEnabled;
+  final String lastTranscript;
+  final String? statusMessage;
+  final bool justHitMilestone;
+
+  const TasbihState({
+    required this.activeDhikr,
+    this.count = 0,
+    this.target = 33,
+    this.todayTotal = 0,
+    this.isListening = false,
+    this.vibrationEnabled = true,
+    this.notificationsEnabled = true,
+    this.lastTranscript = '',
+    this.statusMessage,
+    this.justHitMilestone = false,
+  });
+
+  double get progress => target == 0 ? 0 : (count % target) / target;
+  int get completedCycles => target == 0 ? 0 : count ~/ target;
+
+  TasbihState copyWith({
+    DhikrPreset? activeDhikr,
+    int? count,
+    int? target,
+    int? todayTotal,
+    bool? isListening,
+    bool? vibrationEnabled,
+    bool? notificationsEnabled,
+    String? lastTranscript,
+    String? statusMessage,
+    bool? justHitMilestone,
+  }) {
+    return TasbihState(
+      activeDhikr: activeDhikr ?? this.activeDhikr,
+      count: count ?? this.count,
+      target: target ?? this.target,
+      todayTotal: todayTotal ?? this.todayTotal,
+      isListening: isListening ?? this.isListening,
+      vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      lastTranscript: lastTranscript ?? this.lastTranscript,
+      statusMessage: statusMessage,
+      justHitMilestone: justHitMilestone ?? this.justHitMilestone,
+    );
+  }
+}
+
+class TasbihController extends StateNotifier<TasbihState> {
+  final SpeechToText _speech = SpeechToText();
+  final ScoreboardRepository _scoreboardRepo;
+
+  bool _speechReady = false;
+  bool _userWantsListening = false;
+  int _countedInCurrentUtterance = 0;
+  DateTime _lastIncrementAt = DateTime.fromMillisecondsSinceEpoch(0);
+  Timer? _restartTimer;
+
+  TasbihController(this._scoreboardRepo)
+      : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
+    _loadSavedTotal();
+  }
+
+  Future<void> _loadSavedTotal() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedDate = prefs.getString('tasbih_date');
+    final todayKey = DateTime.now().toIso8601String().substring(0, 10);
+    if (savedDate == todayKey) {
+      state = state.copyWith(todayTotal: prefs.getInt('tasbih_today') ?? 0);
+    } else {
+      await prefs.setString('tasbih_date', todayKey);
+      await prefs.setInt('tasbih_today', 0);
+    }
+  }
+
+  Future<void> _saveTodayTotal(int total) async {
+    final prefs = await SharedPreferences.getInstance();
+    final todayKey = DateTime.now().toIso8601String().substring(0, 10);
+    await prefs.setString('tasbih_date', todayKey);
+    await prefs.setInt('tasbih_today', total);
+  }
+
+  void selectDhikr(DhikrPreset preset) {
+    _countedInCurrentUtterance = 0;
+    state = state.copyWith(
+      activeDhikr: preset,
+      count: 0,
+      target: preset.defaultTarget,
+      lastTranscript: '',
+      justHitMilestone: false,
+    );
+  }
+
+  void setTarget(int newTarget) {
+    state = state.copyWith(target: newTarget, justHitMilestone: false);
+  }
+
+  void toggleVibration() {
+    state = state.copyWith(vibrationEnabled: !state.vibrationEnabled);
+  }
+
+  void toggleNotifications() {
+    state = state.copyWith(notificationsEnabled: !state.notificationsEnabled);
+  }
+
+  void resetCurrent() {
+    _countedInCurrentUtterance = 0;
+    state = state.copyWith(count: 0, justHitMilestone: false);
+  }
+
+  Future<void> incrementBy(int delta) async {
+    if (delta <= 0) return;
+
+    final now = DateTime.now();
+    if (now.difference(_lastIncrementAt).inMilliseconds < 250) return;
+    _lastIncrementAt = now;
+
+    final prevCount = state.count;
+    final nextCount = prevCount + delta;
+    final nextToday = state.todayTotal + delta;
+
+    final hitMilestone = state.target > 0 &&
+        (nextCount ~/ state.target) > (prevCount ~/ state.target);
+
+    state = state.copyWith(
+      count: nextCount,
+      todayTotal: nextToday,
+      justHitMilestone: hitMilestone,
+    );
+
+    await _saveTodayTotal(nextToday);
+    unawaited(_scoreboardRepo.recordTasbih(
+      dhikrId: state.activeDhikr.id,
+      delta: delta,
+    ));
+
+    if (hitMilestone) {
+      if (state.vibrationEnabled) {
+        await HapticService.onMilestoneReached();
+      }
+      if (state.notificationsEnabled) {
+        await NotificationService.showMilestoneNotification(
+          dhikrTitle: state.activeDhikr.title,
+          count: nextCount,
+        );
+      }
+    } else if (state.vibrationEnabled) {
+      await HapticService.onSingleTasbih();
+    }
+  }
+
+  Future<void> toggleVoiceListening() async {
+    if (_userWantsListening) {
+      await stopListening();
+    } else {
+      await startListening();
+    }
+  }
+
+  Future<void> startListening() async {
+    if (!_speechReady) {
+      _speechReady = await _speech.initialize(
+        onStatus: _handleSpeechStatus,
+        onError: (err) {
+          state = state.copyWith(statusMessage: 'خطأ في المايك: ${err.errorMsg}');
+          if (_userWantsListening) _scheduleRestart();
+        },
+      );
+    }
+
+    if (!_speechReady) {
+      state = state.copyWith(
+        isListening: false,
+        statusMessage: 'تأكد من تفعيل صلاحية المايكروفون والتعرف على الصوت',
+      );
+      return;
+    }
+
+    _userWantsListening = true;
+    _countedInCurrentUtterance = 0;
+    state = state.copyWith(
+      isListening: true,
+      statusMessage: 'جاري الاستماع... سبّح بصوتك',
+    );
+    await _beginSession();
+  }
+
+  Future<void> _beginSession() async {
+    _countedInCurrentUtterance = 0;
+    final locales = await _speech.locales();
+    String localeId = 'ar_EG';
+    final hasEg = locales.any((l) => l.localeId.toLowerCase() == 'ar_eg');
+    if (!hasEg) {
+      final anyAr = locales.where((l) => l.localeId.toLowerCase().startsWith('ar'));
+      if (anyAr.isNotEmpty) localeId = anyAr.first.localeId;
+    }
+
+    await _speech.listen(
+      localeId: localeId,
+      listenMode: ListenMode.dictation,
+      partialResults: true,
+      cancelOnError: false,
+      listenFor: const Duration(minutes: 5),
+      pauseFor: const Duration(seconds: 6),
+      onResult: (result) {
+        final words = result.recognizedWords;
+        state = state.copyWith(lastTranscript: words);
+
+        final matchedTotal = ArabicNormalizer.countOccurrences(
+          words,
+          state.activeDhikr.voiceVariants,
+        );
+
+        if (matchedTotal > _countedInCurrentUtterance) {
+          final delta = matchedTotal - _countedInCurrentUtterance;
+          _countedInCurrentUtterance = matchedTotal;
+          incrementBy(delta);
+        }
+
+        if (result.finalResult) {
+          _countedInCurrentUtterance = 0;
+        }
+      },
+    );
+  }
+
+  void _handleSpeechStatus(String status) {
+    if ((status == 'done' || status == 'notListening') && _userWantsListening) {
+      _scheduleRestart();
+    }
+  }
+
+  void _scheduleRestart() {
+    _restartTimer?.cancel();
+    _restartTimer = Timer(const Duration(milliseconds: 350), () {
+      if (_userWantsListening && !_speech.isListening) {
+        _beginSession();
+      }
+    });
+  }
+
+  Future<void> stopListening() async {
+    _userWantsListening = false;
+    _restartTimer?.cancel();
+    await _speech.stop();
+    state = state.copyWith(
+      isListening: false,
+      statusMessage: null,
+    );
+  }
+
+  @override
+  void dispose() {
+    _restartTimer?.cancel();
+    _speech.stop();
+    super.dispose();
+  }
+}
+
+final tasbihControllerProvider =
+    StateNotifierProvider<TasbihController, TasbihState>((ref) {
+  final repo = ref.watch(scoreboardRepoProvider);
+  return TasbihController(repo);
+});
