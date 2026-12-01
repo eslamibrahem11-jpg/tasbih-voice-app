@@ -91,7 +91,15 @@ class TasbihController extends StateNotifier<TasbihState> {
         onStatus: _handleSpeechStatus,
         onError: (err) {
           state = state.copyWith(statusMessage: 'حالة المايك: ${err.errorMsg}');
-          if (_userWantsListening) _scheduleRestart();
+          if (err.errorMsg == 'aborted' || err.errorMsg == 'not-allowed') {
+            _userWantsListening = false;
+            state = state.copyWith(
+              isListening: false,
+              statusMessage: 'توقّف المايك (${err.errorMsg}) — تأكد من تفعيل الإملاء (Dictation) في إعدادات الجهاز وعدم استخدام المايك في تطبيق آخر، ثم اضغط ابدأ.',
+            );
+          } else if (_userWantsListening && !kIsWeb) {
+            _scheduleRestart();
+          }
         },
       );
     } catch (_) {}
@@ -245,7 +253,15 @@ class TasbihController extends StateNotifier<TasbihState> {
         onStatus: _handleSpeechStatus,
         onError: (err) {
           state = state.copyWith(statusMessage: 'خطأ في المايك: ${err.errorMsg}');
-          if (_userWantsListening) _scheduleRestart();
+          if (err.errorMsg == 'aborted' || err.errorMsg == 'not-allowed') {
+            _userWantsListening = false;
+            state = state.copyWith(
+              isListening: false,
+              statusMessage: 'توقّف المايك (${err.errorMsg}) — تأكد من تفعيل الإملاء (Dictation) في إعدادات الجهاز وعدم استخدام المايك في تطبيق آخر، ثم اضغط ابدأ.',
+            );
+          } else if (_userWantsListening && !kIsWeb) {
+            _scheduleRestart();
+          }
         },
       );
     }
@@ -290,7 +306,7 @@ class TasbihController extends StateNotifier<TasbihState> {
         cancelOnError: false,
       ),
       listenFor: const Duration(minutes: 5),
-      pauseFor: const Duration(seconds: 6),
+      pauseFor: const Duration(seconds: 30),
       onResult: (result) {
         final words = result.recognizedWords;
         state = state.copyWith(lastTranscript: words);
@@ -314,7 +330,7 @@ class TasbihController extends StateNotifier<TasbihState> {
   }
 
   void _handleSpeechStatus(String status) {
-    if ((status == 'done' || status == 'notListening') && _userWantsListening) {
+    if ((status == 'done' || status == 'notListening') && _userWantsListening && !kIsWeb) {
       _scheduleRestart();
     }
   }

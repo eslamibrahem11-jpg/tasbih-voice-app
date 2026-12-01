@@ -78,7 +78,7 @@ class TasbihScreen extends ConsumerWidget {
 
             // Dhikr horizontal selector
             SizedBox(
-              height: 44,
+              height: 48,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: state.presets.length + 1,
@@ -138,7 +138,8 @@ class TasbihScreen extends ConsumerWidget {
                   final preset = state.presets[index];
                   final selected = preset.id == state.activeDhikr.id;
                   return ChoiceChip(
-                    label: Text(preset.title),
+                    label: Text(preset.title, style: const TextStyle(fontSize: 13)),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     selected: selected,
                     selectedColor: AppTheme.emeraldPrimary.withOpacity(0.22),
                     side: BorderSide(
@@ -161,7 +162,8 @@ class TasbihScreen extends ConsumerWidget {
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: ActionChip(
-                    label: Text('الهدف $target'),
+                    label: Text('الهدف $target', style: const TextStyle(fontSize: 13)),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     backgroundColor: isSelected
                         ? AppTheme.goldAccent.withOpacity(0.2)
                         : null,
