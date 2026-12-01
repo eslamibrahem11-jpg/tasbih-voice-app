@@ -1,11 +1,7 @@
 class SupabaseConfig {
-  // Replace these with your Supabase project credentials from https://supabase.com
-  static const String url = 'YOUR_SUPABASE_URL';
-  static const String anonKey = 'YOUR_SUPABASE_ANON_KEY';
+  static const String url = 'https://rxwjrablagvnjvzhowhm.supabase.co';
+  static const String anonKey = 'sb_publishable_NlwgvHLl0pvPkA4RD7iFyA_ADyVELJ3';
 
   static bool get isConfigured =>
-      url.startsWith('https://') &&
-      !url.contains('YOUR_SUPABASE_URL') &&
-      anonKey.isNotEmpty &&
-      !anonKey.contains('YOUR_SUPABASE_ANON_KEY');
+      url.startsWith('https://') && anonKey.isNotEmpty;
 }
