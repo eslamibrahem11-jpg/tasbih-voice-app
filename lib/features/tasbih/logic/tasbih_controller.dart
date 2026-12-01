@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:async';
@@ -69,8 +70,8 @@ class TasbihState {
   }
 }
 
-class TasbihController extends StateNotifier<TasbihState> {
-  final SpeechToText _speech = SpeechToText();
+class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObserver {
+  SpeechToText _speech = SpeechToText();
   final ScoreboardRepository _scoreboardRepo;
 
   bool _speechReady = false;
@@ -81,8 +82,34 @@ class TasbihController extends StateNotifier<TasbihState> {
 
   TasbihController(this._scoreboardRepo)
       : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
+    WidgetsBinding.instance.addObserver(this);
     _loadSavedTotal();
     _warmUpSpeech();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState appState) {
+    if (appState == AppLifecycleState.paused ||
+        appState == AppLifecycleState.inactive ||
+        appState == AppLifecycleState.hidden) {
+      if (_userWantsListening || state.isListening) {
+        _resetSpeechSession();
+      }
+    }
+  }
+
+  Future<void> _resetSpeechSession() async {
+    _userWantsListening = false;
+    _restartTimer?.cancel();
+    try {
+      await _speech.cancel();
+    } catch (_) {}
+    _speech = SpeechToText();
+    _speechReady = false;
+    state = state.copyWith(
+      isListening: false,
+      statusMessage: 'تم إيقاف المايك مؤقتاً — اضغط ابدأ للمتابعة',
+    );
   }
 
   Future<void> _warmUpSpeech() async {
@@ -347,7 +374,13 @@ class TasbihController extends StateNotifier<TasbihState> {
   Future<void> stopListening() async {
     _userWantsListening = false;
     _restartTimer?.cancel();
-    await _speech.stop();
+    try {
+      await _speech.cancel();
+    } catch (_) {}
+    if (kIsWeb) {
+      _speech = SpeechToText();
+      _speechReady = false;
+    }
     state = state.copyWith(
       isListening: false,
       statusMessage: null,
@@ -356,8 +389,9 @@ class TasbihController extends StateNotifier<TasbihState> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _restartTimer?.cancel();
-    _speech.stop();
+    _speech.cancel();
     super.dispose();
   }
 }
