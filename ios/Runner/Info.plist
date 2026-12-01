@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>يحتاج التطبيق للمايكروفون للاستماع للتسبيح وعدّه تلقائياً.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>يحتاج التطبيق للتعرف على الصوت لحساب الأذكار بدون لمس الشاشة.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>يحتاج التطبيق لموقعك لحساب مواقيت الصلاة واتجاه القبلة بدقة.</string>
 </dict>
 </plist>

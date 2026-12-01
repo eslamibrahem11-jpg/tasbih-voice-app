@@ -22,7 +22,7 @@ dependencies:
   flutter_compass: ^0.8.1
   supabase_flutter: ^2.8.3
   shared_preferences: ^2.3.3
-  intl: ^0.19.0
+  intl: any
 
 dev_dependencies:
   flutter_test:
