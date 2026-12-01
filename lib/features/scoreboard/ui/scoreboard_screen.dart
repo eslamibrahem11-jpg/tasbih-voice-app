@@ -1,9 +1,9 @@
-import '../../tasbih/logic/tasbih_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/ui/profile_sheet.dart';
+import '../../tasbih/logic/tasbih_controller.dart';
 import '../data/scoreboard_repo.dart';
 
 class ScoreboardScreen extends ConsumerStatefulWidget {
@@ -19,37 +19,76 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
 
   void _showAddFriendDialog() {
     final codeController = TextEditingController();
+    bool loading = false;
+    String? feedback;
+
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('إضافة صديق'),
-        content: TextField(
-          controller: codeController,
-          decoration: const InputDecoration(
-            hintText: 'اكتب كود الدعوة (مثلاً: TSB-4821)',
-            border: OutlineInputBorder(),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('إضافة صديق بالكود'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: codeController,
+                textCapitalization: TextCapitalization.characters,
+                decoration: const InputDecoration(
+                  hintText: 'اكتب كود الدعوة (مثلاً: TSB-4821)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              if (feedback != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  feedback!,
+                  style: const TextStyle(fontSize: 13, color: Colors.amber),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ],
           ),
+          actions: [
+            TextButton(
+              onPressed: loading ? null : () => Navigator.pop(ctx),
+              child: const Text('إغلاق'),
+            ),
+            FilledButton(
+              onPressed: loading
+                  ? null
+                  : () async {
+                      setDialogState(() {
+                        loading = true;
+                        feedback = null;
+                      });
+                      final msg = await ref
+                          .read(scoreboardRepoProvider)
+                          .addFriendByCode(codeController.text);
+                      if (!ctx.mounted) return;
+                      if (msg.contains('بنجاح')) {
+                        Navigator.pop(ctx);
+                        if (mounted) {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(content: Text(msg)));
+                          setState(() {});
+                        }
+                      } else {
+                        setDialogState(() {
+                          loading = false;
+                          feedback = msg;
+                        });
+                      }
+                    },
+              child: loading
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('إضافة'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final msg = await ref
-                  .read(scoreboardRepoProvider)
-                  .addFriendByCode(codeController.text);
-              if (mounted) {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text(msg)));
-                setState(() {});
-              }
-            },
-            child: const Text('إضافة'),
-          ),
-        ],
       ),
     );
   }
@@ -57,7 +96,6 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(scoreboardRepoProvider);
-    // Auto-refresh leaderboard whenever user tasbih count changes
     ref.watch(tasbihControllerProvider.select((s) => s.todayTotal));
 
     return SafeArea(
@@ -75,27 +113,30 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                Row(children: [
-                  IconButton(
-                    tooltip: 'تحديث الترتيب',
-                    onPressed: () => setState(() {}),
-                    icon: const Icon(Icons.refresh_rounded),
-                  ),
-                  IconButton(
-                    tooltip: 'حسابي',
-                    onPressed: () => showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      builder: (_) => const ProfileSheet(),
-                    ).then((_) => setState(() {})),
-                    icon: const Icon(Icons.account_circle_rounded, size: 28),
-                  ),
-                  const SizedBox(width: 4),
-                  FilledButton.tonalIcon(
-                  onPressed: _showAddFriendDialog,
-                  icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                  label: const Text('أضف صديق'),
-                ),]),
+                Row(
+                  children: [
+                    IconButton(
+                      tooltip: 'تحديث الترتيب',
+                      onPressed: () => setState(() {}),
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
+                    IconButton(
+                      tooltip: 'حسابي',
+                      onPressed: () => showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => const ProfileSheet(),
+                      ).then((_) => setState(() {})),
+                      icon: const Icon(Icons.account_circle_rounded, size: 26),
+                    ),
+                    const SizedBox(width: 4),
+                    FilledButton.tonalIcon(
+                      onPressed: _showAddFriendDialog,
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                      label: const Text('أضف صديق'),
+                    ),
+                  ],
+                ),
               ],
             ),
             if (!SupabaseConfig.isConfigured) ...[
@@ -103,28 +144,35 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: AppTheme.goldAccent.withOpacity(0.14),
+                  color: AppTheme.goldAccent.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Text(
-                  'الوضع التجريبي مفعل حالياً — أضف مفاتيح Supabase في supabase_config.dart للمزامنة المباشرة مع أصحابك.',
+                  'الوضع التجريبي مفعل حالياً — أضف مفاتيح Supabase للمزامنة المباشرة.',
                   style: TextStyle(fontSize: 12),
                 ),
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
             // Period selector (Daily / Weekly / Monthly)
-            SegmentedButton<LeaderboardPeriod>(
-              segments: const [
-                ButtonSegment(value: LeaderboardPeriod.daily, label: Text('اليوم')),
-                ButtonSegment(value: LeaderboardPeriod.weekly, label: Text('الأسبوع')),
-                ButtonSegment(value: LeaderboardPeriod.monthly, label: Text('الشهر')),
-              ],
-              selected: {_period},
-              onSelectionChanged: (set) => setState(() => _period = set.first),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<LeaderboardPeriod>(
+                segments: const [
+                  ButtonSegment(
+                      value: LeaderboardPeriod.daily, label: Text('اليوم')),
+                  ButtonSegment(
+                      value: LeaderboardPeriod.weekly, label: Text('الأسبوع')),
+                  ButtonSegment(
+                      value: LeaderboardPeriod.monthly, label: Text('الشهر')),
+                ],
+                selected: {_period},
+                onSelectionChanged: (set) =>
+                    setState(() => _period = set.first),
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
             // Friends vs Global clean toggle
             SizedBox(
@@ -159,7 +207,20 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        'تعذر تحميل الترتيب — اضغط زر التحديث فوق.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    );
+                  }
                   final entries = snapshot.data ?? [];
+                  if (entries.isEmpty) {
+                    return const Center(
+                      child: Text('لا يوجد متصدرون بعد — ابدأ التسبيح الآن!'),
+                    );
+                  }
                   return ListView.builder(
                     itemCount: entries.length,
                     itemBuilder: (context, index) {
@@ -175,15 +236,16 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 10),
                         color: entry.isCurrentUser
-                            ? AppTheme.emeraldPrimary.withOpacity(0.16)
+                            ? AppTheme.emeraldPrimary.withValues(alpha: 0.16)
                             : null,
                         child: ListTile(
                           leading: CircleAvatar(
-                            backgroundColor: medalColor.withOpacity(0.2),
+                            backgroundColor: medalColor.withValues(alpha: 0.2),
                             foregroundColor: medalColor,
                             child: Text(
                               '#$rank',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ),
                           title: Text(
@@ -194,12 +256,38 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                                   : FontWeight.w500,
                             ),
                           ),
-                          trailing: Text(
-                            '${entry.totalCount} تسبيحة',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.emeraldPrimary,
-                            ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${entry.totalCount} تسبيحة',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: AppTheme.emeraldPrimary,
+                                ),
+                              ),
+                              if (!_friendsOnly && !entry.isCurrentUser) ...[
+                                const SizedBox(width: 6),
+                                IconButton(
+                                  tooltip: 'إضافة كصديق',
+                                  icon: const Icon(
+                                    Icons.person_add_rounded,
+                                    color: AppTheme.goldAccent,
+                                    size: 20,
+                                  ),
+                                  onPressed: () async {
+                                    final msg =
+                                        await repo.addFriendById(entry.userId);
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                              SnackBar(content: Text(msg)));
+                                      setState(() {});
+                                    }
+                                  },
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       );

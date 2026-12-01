@@ -110,6 +110,28 @@ class ScoreboardRepository {
     }).toList();
   }
 
+
+  Future<String> addFriendById(String friendId) async {
+    if (!SupabaseConfig.isConfigured) {
+      return 'أضف مفاتيح Supabase الأول.';
+    }
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return 'سجّل دخولك الأول عشان تضيف أصحابك.';
+    if (user.id == friendId) return 'ده حسابك إنت!';
+    try {
+      await client.from('friendships').upsert({
+        'user_id': user.id,
+        'friend_id': friendId,
+      });
+      return 'تمت إضافة صديقك بنجاح 🎉';
+    } on PostgrestException catch (e) {
+      return 'تعذرت الإضافة: ${e.message}';
+    } catch (e) {
+      return 'حصل خطأ: $e';
+    }
+  }
+
   Future<String> addFriendByCode(String inviteCode) async {
     if (!SupabaseConfig.isConfigured) {
       _demoFriends.add(LeaderboardEntry(
