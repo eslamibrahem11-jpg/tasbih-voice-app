@@ -1,3 +1,4 @@
+import '../../tasbih/logic/tasbih_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/supabase_config.dart';
@@ -56,6 +57,8 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(scoreboardRepoProvider);
+    // Auto-refresh leaderboard whenever user tasbih count changes
+    ref.watch(tasbihControllerProvider.select((s) => s.todayTotal));
 
     return SafeArea(
       child: Padding(
@@ -73,6 +76,11 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                       ),
                 ),
                 Row(children: [
+                  IconButton(
+                    tooltip: 'تحديث الترتيب',
+                    onPressed: () => setState(() {}),
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
                   IconButton(
                     tooltip: 'حسابي',
                     onPressed: () => showModalBottomSheet(

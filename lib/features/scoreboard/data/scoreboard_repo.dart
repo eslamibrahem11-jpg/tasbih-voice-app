@@ -34,11 +34,28 @@ class ScoreboardRepository {
     final user = client.auth.currentUser;
     if (user == null) return;
 
-    await client.from('tasbih_logs').insert({
-      'user_id': user.id,
-      'dhikr_id': dhikrId,
-      'count': delta,
-    });
+    try {
+      await client.from('tasbih_logs').insert({
+        'user_id': user.id,
+        'dhikr_id': dhikrId,
+        'count': delta,
+      });
+    } catch (_) {
+      try {
+        final name = (user.userMetadata?['display_name'] as String?) ??
+            user.email?.split('@').first ??
+            'مستخدم';
+        await client.from('profiles').upsert({
+          'id': user.id,
+          'display_name': name,
+        });
+        await client.from('tasbih_logs').insert({
+          'user_id': user.id,
+          'dhikr_id': dhikrId,
+          'count': delta,
+        });
+      } catch (_) {}
+    }
   }
 
   Future<List<LeaderboardEntry>> fetchLeaderboard({
