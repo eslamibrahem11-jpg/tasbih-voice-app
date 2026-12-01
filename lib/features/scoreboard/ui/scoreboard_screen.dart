@@ -96,7 +96,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(scoreboardRepoProvider);
-    ref.watch(tasbihControllerProvider.select((s) => s.todayTotal));
+    ref.watch(scoreboardRefreshProvider);
 
     return SafeArea(
       child: Padding(

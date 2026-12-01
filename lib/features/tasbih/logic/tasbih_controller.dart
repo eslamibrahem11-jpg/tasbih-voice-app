@@ -76,6 +76,7 @@ class TasbihState {
 class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObserver {
   SpeechToText _speech = SpeechToText();
   final ScoreboardRepository _scoreboardRepo;
+  final Ref _ref;
 
   bool _speechReady = false;
   bool _userWantsListening = false;
@@ -83,7 +84,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
   DateTime _lastIncrementAt = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _restartTimer;
 
-  TasbihController(this._scoreboardRepo)
+  TasbihController(this._scoreboardRepo, this._ref)
       : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
     WidgetsBinding.instance.addObserver(this);
     _loadSavedTotal();
@@ -285,10 +286,11 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     );
 
     await _saveTodayTotal(nextToday);
-    unawaited(_scoreboardRepo.recordTasbih(
-      dhikrId: state.activeDhikr.id,
-      delta: delta,
-    ));
+    unawaited(_scoreboardRepo
+        .recordTasbih(dhikrId: state.activeDhikr.id, delta: delta)
+        .then((_) {
+      _ref.read(scoreboardRefreshProvider.notifier).state++;
+    }));
 
     if (hitMilestone) {
       if (state.vibrationEnabled) {
@@ -440,5 +442,5 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
 final tasbihControllerProvider =
     StateNotifierProvider<TasbihController, TasbihState>((ref) {
   final repo = ref.watch(scoreboardRepoProvider);
-  return TasbihController(repo);
+  return TasbihController(repo, ref);
 });

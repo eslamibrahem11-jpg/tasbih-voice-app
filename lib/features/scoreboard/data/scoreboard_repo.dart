@@ -47,27 +47,11 @@ class ScoreboardRepository {
     if (user == null) return;
 
     try {
-      await client.from('tasbih_logs').insert({
-        'user_id': user.id,
-        'dhikr_id': dhikrId,
-        'count': delta,
-      });
-    } catch (_) {
-      try {
-        final name = (user.userMetadata?['display_name'] as String?) ??
-            user.email?.split('@').first ??
-            'مستخدم';
-        await client.from('profiles').upsert({
-          'id': user.id,
-          'display_name': name,
-        });
-        await client.from('tasbih_logs').insert({
-          'user_id': user.id,
-          'dhikr_id': dhikrId,
-          'count': delta,
-        });
-      } catch (_) {}
-    }
+      await client.rpc(
+        'log_tasbih',
+        params: {'p_dhikr_id': dhikrId, 'p_count': delta},
+      );
+    } catch (_) {}
   }
 
   Future<List<LeaderboardEntry>> fetchLeaderboard({
@@ -206,3 +190,5 @@ class ScoreboardRepository {
 final scoreboardRepoProvider = Provider<ScoreboardRepository>((ref) {
   return ScoreboardRepository();
 });
+
+final scoreboardRefreshProvider = StateProvider<int>((ref) => 0);
