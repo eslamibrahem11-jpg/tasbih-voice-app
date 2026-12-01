@@ -18,6 +18,18 @@ class LeaderboardEntry {
   });
 }
 
+class FriendRequestItem {
+  final int requestId;
+  final String senderId;
+  final String senderName;
+
+  const FriendRequestItem({
+    required this.requestId,
+    required this.senderId,
+    required this.senderName,
+  });
+}
+
 class ScoreboardRepository {
   int _localSessionTotal = 0;
   final List<LeaderboardEntry> _demoFriends = [
@@ -110,23 +122,22 @@ class ScoreboardRepository {
     }).toList();
   }
 
-
   Future<String> addFriendById(String friendId) async {
     if (!SupabaseConfig.isConfigured) {
       return 'أضف مفاتيح Supabase الأول.';
     }
     final client = Supabase.instance.client;
-    final user = client.auth.currentUser;
-    if (user == null) return 'سجّل دخولك الأول عشان تضيف أصحابك.';
-    if (user.id == friendId) return 'ده حسابك إنت!';
+    if (client.auth.currentUser == null) {
+      return 'سجّل دخولك الأول عشان تبعت طلب صداقة.';
+    }
     try {
-      await client.from('friendships').upsert({
-        'user_id': user.id,
-        'friend_id': friendId,
-      });
-      return 'تمت إضافة صديقك بنجاح 🎉';
+      final res = await client.rpc(
+        'send_friend_request',
+        params: {'target_user_id': friendId},
+      );
+      return (res as String?) ?? 'تم إرسال طلب الصداقة!';
     } on PostgrestException catch (e) {
-      return 'تعذرت الإضافة: ${e.message}';
+      return 'تعذر الإرسال: ${e.message}';
     } catch (e) {
       return 'حصل خطأ: $e';
     }
@@ -134,35 +145,60 @@ class ScoreboardRepository {
 
   Future<String> addFriendByCode(String inviteCode) async {
     if (!SupabaseConfig.isConfigured) {
-      _demoFriends.add(LeaderboardEntry(
-        userId: 'demo_${_demoFriends.length}',
-        displayName: 'صديق ($inviteCode)',
-        totalCount: 198,
-      ));
-      return 'تمت إضافة الصديق في الوضع التجريبي (اربط Supabase للتزامن الحقيقي)';
+      return 'أضف مفاتيح Supabase الأول.';
     }
-
     final clean = inviteCode.trim().toUpperCase();
-    if (clean.isEmpty) {
-      return 'اكتب كود الدعوة الأول.';
-    }
+    if (clean.isEmpty) return 'اكتب كود الدعوة الأول.';
     final client = Supabase.instance.client;
     if (client.auth.currentUser == null) {
-      return 'سجّل دخولك الأول عشان تقدر تضيف أصحابك.';
+      return 'سجّل دخولك الأول عشان تبعت طلب صداقة.';
     }
     try {
-      await client.rpc('add_friend_by_code', params: {'code': clean});
-      return 'تمت إضافة صديقك لقائمة التنافس بنجاح 🎉';
+      final res = await client.rpc(
+        'send_friend_request_by_code',
+        params: {'code': clean},
+      );
+      return (res as String?) ?? 'تم إرسال طلب الصداقة!';
     } on PostgrestException catch (e) {
-      if (e.message.contains('Invite code not found')) {
-        return 'الكود ده مش موجود — تأكد إن صديقك عمل حساب وهات كوده الصح.';
-      }
-      if (e.message.contains('friendships_check')) {
-        return 'ده كودك إنت! ابعته لصاحبك وخد الكود بتاعه.';
-      }
-      return 'تعذرت الإضافة: ${e.message}';
+      return 'تعذر الإرسال: ${e.message}';
     } catch (e) {
-      return 'حصل خطأ أثناء الإضافة: $e';
+      return 'حصل خطأ: $e';
+    }
+  }
+
+  Future<List<FriendRequestItem>> fetchIncomingRequests() async {
+    if (!SupabaseConfig.isConfigured) return [];
+    final client = Supabase.instance.client;
+    if (client.auth.currentUser == null) return [];
+    try {
+      final rows =
+          await client.rpc('get_incoming_friend_requests') as List<dynamic>;
+      return rows.map((row) {
+        final m = row as Map<String, dynamic>;
+        return FriendRequestItem(
+          requestId: (m['request_id'] as num).toInt(),
+          senderId: m['sender_id'] as String,
+          senderName: (m['sender_name'] as String?) ?? 'مستخدم',
+        );
+      }).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<String> respondToRequest({
+    required int requestId,
+    required bool accept,
+  }) async {
+    if (!SupabaseConfig.isConfigured) return '';
+    try {
+      final res = await Supabase.instance.client.rpc(
+        'respond_friend_request',
+        params: {'req_id': requestId, 'accept': accept},
+      );
+      return (res as String?) ?? (accept ? 'تم القبول!' : 'تم الرفض.');
+    } catch (e) {
+      return 'حصل خطأ: $e';
     }
   }
 }
