@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../auth/ui/profile_sheet.dart';
 import '../data/scoreboard_repo.dart';
 
 class ScoreboardScreen extends ConsumerStatefulWidget {
@@ -71,11 +72,22 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                FilledButton.tonalIcon(
+                Row(children: [
+                  IconButton(
+                    tooltip: 'حسابي',
+                    onPressed: () => showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => const ProfileSheet(),
+                    ).then((_) => setState(() {})),
+                    icon: const Icon(Icons.account_circle_rounded, size: 28),
+                  ),
+                  const SizedBox(width: 4),
+                  FilledButton.tonalIcon(
                   onPressed: _showAddFriendDialog,
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
                   label: const Text('أضف صديق'),
-                ),
+                ),]),
               ],
             ),
             if (!SupabaseConfig.isConfigured) ...[

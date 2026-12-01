@@ -81,10 +81,61 @@ class TasbihScreen extends ConsumerWidget {
               height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: kDefaultDhikrPresets.length,
+                itemCount: state.presets.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
-                  final preset = kDefaultDhikrPresets[index];
+                  if (index == state.presets.length) {
+                    return ActionChip(
+                      avatar: const Icon(Icons.add_rounded, size: 18),
+                      label: const Text('ذكر مخصص'),
+                      onPressed: () {
+                        final titleCtrl = TextEditingController();
+                        final targetCtrl = TextEditingController(text: '33');
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('إضافة ذكر مخصص'),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                TextField(
+                                  controller: titleCtrl,
+                                  decoration: const InputDecoration(
+                                    labelText: 'نص الذكر (مثلاً: يا حي يا قيوم)',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: targetCtrl,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                    labelText: 'الهدف (مثلاً: 33 أو 100)',
+                                    border: OutlineInputBorder(),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('إلغاء'),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  final t = int.tryParse(targetCtrl.text) ?? 33;
+                                  controller.addCustomDhikr(titleCtrl.text, t);
+                                  Navigator.pop(ctx);
+                                },
+                                child: const Text('حفظ'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  }
+                  final preset = state.presets[index];
                   final selected = preset.id == state.activeDhikr.id;
                   return ChoiceChip(
                     label: Text(preset.title),

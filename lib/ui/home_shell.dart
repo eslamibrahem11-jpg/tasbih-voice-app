@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../features/adhkar/ui/adhkar_screen.dart';
 import '../features/prayer_times/ui/prayer_screen.dart';
 import '../features/qibla/ui/qibla_screen.dart';
 import '../features/scoreboard/ui/scoreboard_screen.dart';
@@ -16,6 +17,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _screens = [
     TasbihScreen(),
+    AdhkarScreen(),
     PrayerScreen(),
     QiblaScreen(),
     ScoreboardScreen(),
@@ -33,6 +35,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.mic_none_rounded),
             selectedIcon: Icon(Icons.mic_rounded),
             label: 'التسبيح',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book_rounded),
+            label: 'الأذكار',
           ),
           NavigationDestination(
             icon: Icon(Icons.access_time_rounded),

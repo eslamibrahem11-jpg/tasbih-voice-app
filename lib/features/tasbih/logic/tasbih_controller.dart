@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,6 +10,7 @@ import '../../scoreboard/data/scoreboard_repo.dart';
 import '../data/dhikr_presets.dart';
 
 class TasbihState {
+  final List<DhikrPreset> presets;
   final DhikrPreset activeDhikr;
   final int count;
   final int target;
@@ -21,6 +23,7 @@ class TasbihState {
   final bool justHitMilestone;
 
   const TasbihState({
+    this.presets = kDefaultDhikrPresets,
     required this.activeDhikr,
     this.count = 0,
     this.target = 33,
@@ -37,6 +40,7 @@ class TasbihState {
   int get completedCycles => target == 0 ? 0 : count ~/ target;
 
   TasbihState copyWith({
+    List<DhikrPreset>? presets,
     DhikrPreset? activeDhikr,
     int? count,
     int? target,
@@ -49,6 +53,7 @@ class TasbihState {
     bool? justHitMilestone,
   }) {
     return TasbihState(
+      presets: presets ?? this.presets,
       activeDhikr: activeDhikr ?? this.activeDhikr,
       count: count ?? this.count,
       target: target ?? this.target,
@@ -88,7 +93,53 @@ class TasbihController extends StateNotifier<TasbihState> {
       await prefs.setString('tasbih_date', todayKey);
       await prefs.setInt('tasbih_today', 0);
     }
+    await _loadCustomDhikr(prefs);
   }
+
+  Future<void> _loadCustomDhikr(SharedPreferences prefs) async {
+    final raw = prefs.getString('custom_dhikr_list');
+    if (raw == null || raw.isEmpty) return;
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    final custom = decoded.map((e) {
+      final m = e as Map<String, dynamic>;
+      final title = m['title'] as String;
+      return DhikrPreset(
+        id: m['id'] as String,
+        title: title,
+        subtitle: 'ذكر مخصص',
+        defaultTarget: m['target'] as int,
+        voiceVariants: [title, title.replaceAll(' ', '')],
+      );
+    }).toList();
+    state = state.copyWith(presets: [...kDefaultDhikrPresets, ...custom]);
+  }
+
+  Future<void> addCustomDhikr(String title, int target) async {
+    final clean = title.trim();
+    if (clean.isEmpty) return;
+    final preset = DhikrPreset(
+      id: 'custom_${DateTime.now().millisecondsSinceEpoch}',
+      title: clean,
+      subtitle: 'ذكر مخصص',
+      defaultTarget: target,
+      voiceVariants: [clean, clean.replaceAll(' ', '')],
+    );
+    final updated = [...state.presets, preset];
+    state = state.copyWith(
+      presets: updated,
+      activeDhikr: preset,
+      count: 0,
+      target: target,
+      justHitMilestone: false,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    final customOnly = updated
+        .where((p) => p.id.startsWith('custom_'))
+        .map((p) => {'id': p.id, 'title': p.title, 'target': p.defaultTarget})
+        .toList();
+    await prefs.setString('custom_dhikr_list', jsonEncode(customOnly));
+  }
+
 
   Future<void> _saveTodayTotal(int total) async {
     final prefs = await SharedPreferences.getInstance();
