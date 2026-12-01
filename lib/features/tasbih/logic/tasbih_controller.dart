@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import '../../../core/services/chime_service.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/utils/arabic_normalizer.dart';
@@ -226,6 +227,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
   }
 
   Future<void> incrementBy(int delta) async {
+    ChimeService.unlock();
     if (delta <= 0) return;
 
     final now = DateTime.now();
@@ -256,6 +258,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
         await HapticService.onMilestoneReached();
       }
       if (state.notificationsEnabled) {
+        ChimeService.playMilestone();
         await NotificationService.showMilestoneNotification(
           dhikrTitle: state.activeDhikr.title,
           count: nextCount,
@@ -267,6 +270,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
   }
 
   Future<void> toggleVoiceListening() async {
+    ChimeService.unlock();
     if (_userWantsListening) {
       await stopListening();
     } else {
