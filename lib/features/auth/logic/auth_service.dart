@@ -80,17 +80,11 @@ class AuthService {
     }
     try {
       final client = Supabase.instance.client;
-      final res = await client.auth.signUp(
+      await client.auth.signUp(
         email: email.trim(),
         password: password,
         data: {'display_name': displayName.trim()},
       );
-      if (res.user != null) {
-        await client.from('profiles').upsert({
-          'id': res.user!.id,
-          'display_name': displayName.trim(),
-        });
-      }
       return null;
     } on AuthException catch (e) {
       return e.message;

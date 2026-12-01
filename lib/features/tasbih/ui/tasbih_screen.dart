@@ -1,3 +1,6 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/supabase_config.dart';
+import '../../auth/ui/profile_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -69,6 +72,21 @@ class TasbihScreen extends ConsumerWidget {
                       tooltip: 'تصفير العدّاد',
                       onPressed: controller.resetCurrent,
                       icon: const Icon(Icons.refresh_rounded),
+                    ),
+                    IconButton(
+                      tooltip: 'حسابي وتسجيل الدخول',
+                      onPressed: () => showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        builder: (_) => const ProfileSheet(),
+                      ),
+                      icon: Icon(
+                        Icons.account_circle_rounded,
+                        color: (SupabaseConfig.isConfigured &&
+                                Supabase.instance.client.auth.currentUser != null)
+                            ? AppTheme.emeraldPrimary
+                            : Colors.grey,
+                      ),
                     ),
                   ],
                 ),

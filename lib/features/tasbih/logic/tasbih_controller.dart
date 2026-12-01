@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/supabase_config.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:convert';
@@ -86,6 +88,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     WidgetsBinding.instance.addObserver(this);
     _loadSavedTotal();
     _warmUpSpeech();
+    _listenAuthChanges();
   }
 
   @override
@@ -130,6 +133,40 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
           }
         },
       );
+    } catch (_) {}
+  }
+
+
+  void _listenAuthChanges() {
+    if (!SupabaseConfig.isConfigured) return;
+    syncTodayFromCloud();
+    Supabase.instance.client.auth.onAuthStateChange.listen((_) {
+      syncTodayFromCloud();
+    });
+  }
+
+  Future<void> syncTodayFromCloud() async {
+    if (!SupabaseConfig.isConfigured) return;
+    final client = Supabase.instance.client;
+    final user = client.auth.currentUser;
+    if (user == null) return;
+    try {
+      final now = DateTime.now().toUtc();
+      final dayStart =
+          DateTime.utc(now.year, now.month, now.day).toIso8601String();
+      final rows = await client
+          .from('tasbih_logs')
+          .select('count')
+          .eq('user_id', user.id)
+          .gte('created_at', dayStart) as List<dynamic>;
+      var cloudTotal = 0;
+      for (final row in rows) {
+        cloudTotal += ((row as Map<String, dynamic>)['count'] as num).toInt();
+      }
+      if (cloudTotal > state.todayTotal) {
+        state = state.copyWith(todayTotal: cloudTotal);
+        await _saveTodayTotal(cloudTotal);
+      }
     } catch (_) {}
   }
 
