@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationService {
@@ -6,7 +7,7 @@ class NotificationService {
   static bool _initialized = false;
 
   static Future<void> init() async {
-    if (_initialized) return;
+    if (kIsWeb || _initialized) return;
 
     const androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -29,6 +30,7 @@ class NotificationService {
     required String dhikrTitle,
     required int count,
   }) async {
+    if (kIsWeb) return;
     if (!_initialized) await init();
 
     const androidDetails = AndroidNotificationDetails(

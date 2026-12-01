@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:vibration/vibration.dart';
 
 class HapticService {
   static Future<void> onSingleTasbih() async {
+    if (kIsWeb) return;
     final hasVibrator = await Vibration.hasVibrator() ?? false;
     if (hasVibrator) {
       await Vibration.vibrate(duration: 28, amplitude: 80);
@@ -13,6 +15,7 @@ class HapticService {
 
   /// Custom vibration pattern when reaching target (e.g., 33 or 100).
   static Future<void> onMilestoneReached() async {
+    if (kIsWeb) return;
     final hasVibrator = await Vibration.hasVibrator() ?? false;
     final hasCustom = await Vibration.hasCustomVibrationsSupport() ?? false;
 
@@ -31,6 +34,7 @@ class HapticService {
   }
 
   static Future<void> onQiblaAligned() async {
+    if (kIsWeb) return;
     final hasVibrator = await Vibration.hasVibrator() ?? false;
     if (hasVibrator) {
       await Vibration.vibrate(duration: 60, amplitude: 140);
