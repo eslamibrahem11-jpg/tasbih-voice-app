@@ -126,15 +126,26 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Friends vs Global filter
-            Row(
-              children: [
-                FilterChip(
-                  label: const Text('أصحابي فقط'),
-                  selected: _friendsOnly,
-                  onSelected: (v) => setState(() => _friendsOnly = v),
-                ),
-              ],
+            // Friends vs Global clean toggle
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<bool>(
+                segments: const [
+                  ButtonSegment(
+                    value: true,
+                    icon: Icon(Icons.group_rounded, size: 18),
+                    label: Text('أصحابي فقط'),
+                  ),
+                  ButtonSegment(
+                    value: false,
+                    icon: Icon(Icons.public_rounded, size: 18),
+                    label: Text('الكل'),
+                  ),
+                ],
+                selected: {_friendsOnly},
+                onSelectionChanged: (s) =>
+                    setState(() => _friendsOnly = s.first),
+              ),
             ),
             const SizedBox(height: 12),
 
