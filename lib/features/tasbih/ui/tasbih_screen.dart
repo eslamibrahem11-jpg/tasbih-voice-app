@@ -1,23 +1,74 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/config/supabase_config.dart';
-import '../../auth/ui/profile_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/supabase_config.dart';
 import '../../../core/theme/app_theme.dart';
-import '../data/dhikr_presets.dart';
+import '../../auth/ui/profile_sheet.dart';
+import '../../prayer_times/ui/next_prayer_banner.dart';
 import '../logic/tasbih_controller.dart';
 
 class TasbihScreen extends ConsumerWidget {
   const TasbihScreen({super.key});
 
+  void _showAddCustomDhikrDialog(
+    BuildContext context,
+    TasbihController controller,
+  ) {
+    final titleCtrl = TextEditingController();
+    final targetCtrl = TextEditingController(text: '33');
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إضافة ذكر مخصص'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleCtrl,
+              decoration: const InputDecoration(
+                labelText: 'نص الذكر (مثلاً: يا حي يا قيوم)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: targetCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'الهدف (مثلاً: 33 أو 100)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final t = int.tryParse(targetCtrl.text) ?? 33;
+              controller.addCustomDhikr(titleCtrl.text, t);
+              Navigator.pop(ctx);
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(tasbihControllerProvider);
     final controller = ref.read(tasbihControllerProvider.notifier);
+    final isSignedIn = SupabaseConfig.isConfigured &&
+        Supabase.instance.client.auth.currentUser != null;
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Column(
           children: [
             // Header row
@@ -57,7 +108,7 @@ class TasbihScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'إشعار إتمام الهدف',
+                      tooltip: 'صوت وإشعار إتمام الهدف',
                       onPressed: controller.toggleNotifications,
                       icon: Icon(
                         state.notificationsEnabled
@@ -82,115 +133,129 @@ class TasbihScreen extends ConsumerWidget {
                       ),
                       icon: Icon(
                         Icons.account_circle_rounded,
-                        color: (SupabaseConfig.isConfigured &&
-                                Supabase.instance.client.auth.currentUser != null)
-                            ? AppTheme.emeraldPrimary
-                            : Colors.grey,
+                        color:
+                            isSignedIn ? AppTheme.emeraldPrimary : Colors.grey,
                       ),
                     ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
-            // Dhikr horizontal selector
+            // Live Next Prayer Countdown Bar
+            const NextPrayerBanner(),
+            const SizedBox(height: 12),
+
+            // Crisp zero-clipping horizontal Dhikr selector
             SizedBox(
-              height: 48,
+              height: 44,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: state.presets.length + 1,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
                 itemBuilder: (context, index) {
                   if (index == state.presets.length) {
-                    return ActionChip(
-                      avatar: const Icon(Icons.add_rounded, size: 18),
-                      label: const Text('ذكر مخصص'),
-                      onPressed: () {
-                        final titleCtrl = TextEditingController();
-                        final targetCtrl = TextEditingController(text: '33');
-                        showDialog(
-                          context: context,
-                          builder: (ctx) => AlertDialog(
-                            title: const Text('إضافة ذكر مخصص'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                TextField(
-                                  controller: titleCtrl,
-                                  decoration: const InputDecoration(
-                                    labelText: 'نص الذكر (مثلاً: يا حي يا قيوم)',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: targetCtrl,
-                                  keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                    labelText: 'الهدف (مثلاً: 33 أو 100)',
-                                    border: OutlineInputBorder(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(ctx),
-                                child: const Text('إلغاء'),
-                              ),
-                              FilledButton(
-                                onPressed: () {
-                                  final t = int.tryParse(targetCtrl.text) ?? 33;
-                                  controller.addCustomDhikr(titleCtrl.text, t);
-                                  Navigator.pop(ctx);
-                                },
-                                child: const Text('حفظ'),
-                              ),
-                            ],
+                    return InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () =>
+                          _showAddCustomDhikrDialog(context, controller),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.16),
                           ),
-                        );
-                      },
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.add_rounded, size: 18),
+                            SizedBox(width: 4),
+                            Text('ذكر مخصص', style: TextStyle(fontSize: 13)),
+                          ],
+                        ),
+                      ),
                     );
                   }
+
                   final preset = state.presets[index];
                   final selected = preset.id == state.activeDhikr.id;
-                  return ChoiceChip(
-                    label: Text(preset.title, style: const TextStyle(fontSize: 13)),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    selected: selected,
-                    selectedColor: AppTheme.emeraldPrimary.withOpacity(0.22),
-                    side: BorderSide(
-                      color: selected
-                          ? AppTheme.emeraldPrimary
-                          : Colors.white.withOpacity(0.1),
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => controller.selectDhikr(preset),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AppTheme.emeraldPrimary.withValues(alpha: 0.22)
+                            : Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: selected
+                              ? AppTheme.emeraldPrimary
+                              : Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      child: Text(
+                        preset.title,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              selected ? FontWeight.bold : FontWeight.w500,
+                          color: selected ? Colors.white : Colors.grey[300],
+                        ),
+                      ),
                     ),
-                    onSelected: (_) => controller.selectDhikr(preset),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
-            // Target selector pills (33 / 99 / 100)
+            // Crisp zero-clipping Target selector pills
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [33, 99, 100].map((target) {
                 final isSelected = state.target == target;
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  child: ActionChip(
-                    label: Text('الهدف $target', style: const TextStyle(fontSize: 13)),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    backgroundColor: isSelected
-                        ? AppTheme.goldAccent.withOpacity(0.2)
-                        : null,
-                    side: BorderSide(
-                      color: isSelected
-                          ? AppTheme.goldAccent
-                          : Colors.white.withOpacity(0.08),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => controller.setTarget(target),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppTheme.goldAccent.withValues(alpha: 0.2)
+                            : Theme.of(context).cardTheme.color,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppTheme.goldAccent
+                              : Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: Text(
+                        'الهدف $target',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.w500,
+                          color: isSelected
+                              ? AppTheme.goldAccent
+                              : Colors.grey[300],
+                        ),
+                      ),
                     ),
-                    onPressed: () => controller.setTarget(target),
                   ),
                 );
               }).toList(),
@@ -198,26 +263,26 @@ class TasbihScreen extends ConsumerWidget {
 
             const Spacer(),
 
-            // Main circular counter (tappable as manual fallback)
+            // Main circular counter
             GestureDetector(
               onTap: () => controller.incrementBy(1),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 280),
-                width: 250,
-                height: 250,
+                width: 240,
+                height: 240,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: Theme.of(context).cardTheme.color,
                   boxShadow: [
                     if (state.isListening)
                       BoxShadow(
-                        color: AppTheme.emeraldPrimary.withOpacity(0.35),
+                        color: AppTheme.emeraldPrimary.withValues(alpha: 0.35),
                         blurRadius: 36,
                         spreadRadius: 4,
                       ),
                     if (state.justHitMilestone)
                       BoxShadow(
-                        color: AppTheme.goldAccent.withOpacity(0.45),
+                        color: AppTheme.goldAccent.withValues(alpha: 0.45),
                         blurRadius: 42,
                         spreadRadius: 6,
                       ),
@@ -227,15 +292,15 @@ class TasbihScreen extends ConsumerWidget {
                   alignment: Alignment.center,
                   children: [
                     SizedBox(
-                      width: 226,
-                      height: 226,
+                      width: 216,
+                      height: 216,
                       child: CircularProgressIndicator(
                         value: state.progress == 0 && state.count > 0
                             ? 1.0
                             : state.progress,
                         strokeWidth: 10,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: Colors.white.withOpacity(0.08),
+                        backgroundColor: Colors.white.withValues(alpha: 0.08),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           state.justHitMilestone
                               ? AppTheme.goldAccent
@@ -248,7 +313,10 @@ class TasbihScreen extends ConsumerWidget {
                       children: [
                         Text(
                           state.activeDhikr.title,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(
                                 color: AppTheme.goldAccent,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -256,16 +324,20 @@ class TasbihScreen extends ConsumerWidget {
                         const SizedBox(height: 6),
                         Text(
                           '${state.count}',
-                          style: Theme.of(context).textTheme.displayLarge?.copyWith(
+                          style: Theme.of(context)
+                              .textTheme
+                              .displayLarge
+                              ?.copyWith(
                                 fontWeight: FontWeight.w800,
-                                fontSize: 64,
+                                fontSize: 62,
                               ),
                         ),
                         Text(
                           'الدورة ${state.completedCycles + 1} • الهدف ${state.target}',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey,
-                              ),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: Colors.grey),
                         ),
                       ],
                     ),
@@ -274,7 +346,7 @@ class TasbihScreen extends ConsumerWidget {
               ),
             ),
 
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
 
             // Live speech transcript pill
             Container(
@@ -283,7 +355,7 @@ class TasbihScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Theme.of(context).cardTheme.color,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(0.06)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
               child: Text(
                 state.lastTranscript.isNotEmpty
@@ -306,7 +378,7 @@ class TasbihScreen extends ConsumerWidget {
             // Hands-free Mic Button
             SizedBox(
               width: double.infinity,
-              height: 60,
+              height: 58,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
                   backgroundColor: state.isListening
@@ -333,7 +405,7 @@ class TasbihScreen extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
           ],
         ),
       ),
