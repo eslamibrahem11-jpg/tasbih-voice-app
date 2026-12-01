@@ -37,16 +37,28 @@ class AuthService {
     final user = client.auth.currentUser;
     if (user == null) return null;
 
-    final row = await client
-        .from('profiles')
-        .select()
-        .eq('id', user.id)
-        .maybeSingle();
+    final fallbackName = (user.userMetadata?['display_name'] as String?) ??
+        user.email?.split('@').first ??
+        'مستخدم';
+    final fallbackCode = 'TSB-${user.id.substring(0, 6).toUpperCase()}';
 
-    if (row == null) {
-      final fallbackName = (user.userMetadata?['display_name'] as String?) ??
-          user.email?.split('@').first ??
-          'مستخدم';
+    try {
+      final row = await client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (row != null) {
+        return UserProfile(
+          id: user.id,
+          displayName: (row['display_name'] as String?) ?? fallbackName,
+          inviteCode: (row['invite_code'] as String?) ?? fallbackCode,
+          isAnonymous: row['is_anonymous'] as bool? ?? false,
+          email: user.email,
+        );
+      }
+
       final inserted = await client
           .from('profiles')
           .upsert({'id': user.id, 'display_name': fallbackName})
@@ -54,20 +66,21 @@ class AuthService {
           .single();
       return UserProfile(
         id: user.id,
-        displayName: inserted['display_name'] as String,
-        inviteCode: inserted['invite_code'] as String,
+        displayName: (inserted['display_name'] as String?) ?? fallbackName,
+        inviteCode: (inserted['invite_code'] as String?) ?? fallbackCode,
         isAnonymous: inserted['is_anonymous'] as bool? ?? false,
         email: user.email,
       );
+    } catch (_) {
+      // Never treat an already authenticated user as logged out
+      return UserProfile(
+        id: user.id,
+        displayName: fallbackName,
+        inviteCode: fallbackCode,
+        isAnonymous: false,
+        email: user.email,
+      );
     }
-
-    return UserProfile(
-      id: user.id,
-      displayName: row['display_name'] as String,
-      inviteCode: row['invite_code'] as String,
-      isAnonymous: row['is_anonymous'] as bool? ?? false,
-      email: user.email,
-    );
   }
 
   Future<String?> signUp({
@@ -80,11 +93,21 @@ class AuthService {
     }
     try {
       final client = Supabase.instance.client;
-      await client.auth.signUp(
+      final res = await client.auth.signUp(
         email: email.trim(),
         password: password,
         data: {'display_name': displayName.trim()},
       );
+      if (res.session == null) {
+        // Try signing in directly in case the account already existed
+        final loginRes = await client.auth.signInWithPassword(
+          email: email.trim(),
+          password: password,
+        );
+        if (loginRes.session == null) {
+          return 'تم إنشاء الحساب لكن لم تفتح الجلسة — جرّب تسجيل الدخول مباشرة.';
+        }
+      }
       return null;
     } on AuthException catch (e) {
       return e.message;
@@ -101,10 +124,13 @@ class AuthService {
       return 'أضف مفاتيح Supabase في supabase_config.dart الأول لتفعيل الحسابات.';
     }
     try {
-      await Supabase.instance.client.auth.signInWithPassword(
+      final res = await Supabase.instance.client.auth.signInWithPassword(
         email: email.trim(),
         password: password,
       );
+      if (res.session == null) {
+        return 'لم يتم تسجيل الدخول — تأكد من البريد وكلمة المرور.';
+      }
       return null;
     } on AuthException catch (e) {
       return e.message;
