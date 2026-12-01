@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,19 @@ class TasbihController extends StateNotifier<TasbihState> {
   TasbihController(this._scoreboardRepo)
       : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
     _loadSavedTotal();
+    _warmUpSpeech();
+  }
+
+  Future<void> _warmUpSpeech() async {
+    try {
+      _speechReady = await _speech.initialize(
+        onStatus: _handleSpeechStatus,
+        onError: (err) {
+          state = state.copyWith(statusMessage: 'حالة المايك: ${err.errorMsg}');
+          if (_userWantsListening) _scheduleRestart();
+        },
+      );
+    } catch (_) {}
   }
 
   Future<void> _loadSavedTotal() async {
@@ -255,19 +269,26 @@ class TasbihController extends StateNotifier<TasbihState> {
 
   Future<void> _beginSession() async {
     _countedInCurrentUtterance = 0;
-    final locales = await _speech.locales();
-    String localeId = 'ar_EG';
-    final hasEg = locales.any((l) => l.localeId.toLowerCase() == 'ar_eg');
-    if (!hasEg) {
-      final anyAr = locales.where((l) => l.localeId.toLowerCase().startsWith('ar'));
-      if (anyAr.isNotEmpty) localeId = anyAr.first.localeId;
+    String localeId = kIsWeb ? 'ar-EG' : 'ar_EG';
+
+    if (!kIsWeb) {
+      try {
+        final locales = await _speech.locales();
+        final hasEg = locales.any((l) => l.localeId.toLowerCase() == 'ar_eg');
+        if (!hasEg) {
+          final anyAr = locales.where((l) => l.localeId.toLowerCase().startsWith('ar'));
+          if (anyAr.isNotEmpty) localeId = anyAr.first.localeId;
+        }
+      } catch (_) {}
     }
 
     await _speech.listen(
       localeId: localeId,
-      listenMode: ListenMode.dictation,
-      partialResults: true,
-      cancelOnError: false,
+      listenOptions: SpeechListenOptions(
+        listenMode: ListenMode.dictation,
+        partialResults: true,
+        cancelOnError: false,
+      ),
       listenFor: const Duration(minutes: 5),
       pauseFor: const Duration(seconds: 6),
       onResult: (result) {
