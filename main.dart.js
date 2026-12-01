@@ -31027,7 +31027,7 @@ case 2:q=B.d.bh("https://rxwjrablagvnjvzhowhm.supabase.co","https://")
 s=q?3:4
 break
 case 3:s=5
-return A.o(A.aup("sb_publishable_NlwgvHLl0pvPkA4RD7iFyA_ADyVELJ3","https://rxwjrablagvnjvzhowhm.supabase.co"),$async$a8I)
+return A.o(A.aup("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ4d2pyYWJsYWd2bmp2emhvd2htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTM4ODksImV4cCI6MjExMTcyOTg4OX0.YAQAMyy7jvOb6xojNQ0o3-kSnVhovH3W1siAdOFhTHw","https://rxwjrablagvnjvzhowhm.supabase.co"),$async$a8I)
 case 5:case 4:if($.Y==null)A.aO5()
 q=$.Y
 q.toString
