@@ -201,14 +201,50 @@ class TasbihScreen extends ConsumerWidget {
                               : Colors.white.withValues(alpha: 0.1),
                         ),
                       ),
-                      child: Text(
-                        preset.title,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.w500,
-                          color: selected ? Colors.white : Colors.grey[300],
-                        ),
+                      child: Builder(
+                        builder: (_) {
+                          final c = state.countsByDhikr[preset.id] ?? 0;
+                          return Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                preset.title,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: selected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? Colors.white
+                                      : Colors.grey[300],
+                                ),
+                              ),
+                              if (c > 0) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AppTheme.emeraldPrimary
+                                        : Colors.white.withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '$c',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          );
+                        },
                       ),
                     ),
                   );

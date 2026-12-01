@@ -1,12 +1,12 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/config/supabase_config.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter/foundation.dart';
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/config/supabase_config.dart';
 import '../../../core/services/chime_service.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -17,7 +17,7 @@ import '../data/dhikr_presets.dart';
 class TasbihState {
   final List<DhikrPreset> presets;
   final DhikrPreset activeDhikr;
-  final int count;
+  final Map<String, int> countsByDhikr;
   final int target;
   final int todayTotal;
   final bool isListening;
@@ -30,7 +30,7 @@ class TasbihState {
   const TasbihState({
     this.presets = kDefaultDhikrPresets,
     required this.activeDhikr,
-    this.count = 0,
+    this.countsByDhikr = const {},
     this.target = 33,
     this.todayTotal = 0,
     this.isListening = false,
@@ -41,13 +41,14 @@ class TasbihState {
     this.justHitMilestone = false,
   });
 
+  int get count => countsByDhikr[activeDhikr.id] ?? 0;
   double get progress => target == 0 ? 0 : (count % target) / target;
   int get completedCycles => target == 0 ? 0 : count ~/ target;
 
   TasbihState copyWith({
     List<DhikrPreset>? presets,
     DhikrPreset? activeDhikr,
-    int? count,
+    Map<String, int>? countsByDhikr,
     int? target,
     int? todayTotal,
     bool? isListening,
@@ -60,7 +61,7 @@ class TasbihState {
     return TasbihState(
       presets: presets ?? this.presets,
       activeDhikr: activeDhikr ?? this.activeDhikr,
-      count: count ?? this.count,
+      countsByDhikr: countsByDhikr ?? this.countsByDhikr,
       target: target ?? this.target,
       todayTotal: todayTotal ?? this.todayTotal,
       isListening: isListening ?? this.isListening,
@@ -73,15 +74,15 @@ class TasbihState {
   }
 }
 
-class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObserver {
+class TasbihController extends StateNotifier<TasbihState>
+    with WidgetsBindingObserver {
   SpeechToText _speech = SpeechToText();
   final ScoreboardRepository _scoreboardRepo;
   final Ref _ref;
 
   bool _speechReady = false;
   bool _userWantsListening = false;
-  int _countedInCurrentUtterance = 0;
-  DateTime _lastIncrementAt = DateTime.fromMillisecondsSinceEpoch(0);
+  final Map<String, int> _countedPerDhikrInUtterance = {};
   Timer? _restartTimer;
 
   TasbihController(this._scoreboardRepo, this._ref)
@@ -106,6 +107,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
   Future<void> _resetSpeechSession() async {
     _userWantsListening = false;
     _restartTimer?.cancel();
+    _countedPerDhikrInUtterance.clear();
     try {
       await _speech.cancel();
     } catch (_) {}
@@ -121,22 +123,24 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     try {
       _speechReady = await _speech.initialize(
         onStatus: _handleSpeechStatus,
-        onError: (err) {
-          state = state.copyWith(statusMessage: 'حالة المايك: ${err.errorMsg}');
-          if (err.errorMsg == 'aborted' || err.errorMsg == 'not-allowed') {
-            _userWantsListening = false;
-            state = state.copyWith(
-              isListening: false,
-              statusMessage: 'توقّف المايك (${err.errorMsg}) — تأكد من تفعيل الإملاء (Dictation) في إعدادات الجهاز وعدم استخدام المايك في تطبيق آخر، ثم اضغط ابدأ.',
-            );
-          } else if (_userWantsListening && !kIsWeb) {
-            _scheduleRestart();
-          }
-        },
+        onError: _handleSpeechError,
       );
     } catch (_) {}
   }
 
+  void _handleSpeechError(dynamic err) {
+    final msg = err.errorMsg.toString();
+    if (msg == 'aborted' || msg == 'not-allowed') {
+      _userWantsListening = false;
+      state = state.copyWith(
+        isListening: false,
+        statusMessage:
+            'توقّف المايك ($msg) — تأكد من تفعيل الإملاء (Dictation) واضغط ابدأ.',
+      );
+    } else if (_userWantsListening && !kIsWeb) {
+      _scheduleRestart();
+    }
+  }
 
   void _listenAuthChanges() {
     if (!SupabaseConfig.isConfigured) return;
@@ -157,17 +161,33 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
           DateTime.utc(now.year, now.month, now.day).toIso8601String();
       final rows = await client
           .from('tasbih_logs')
-          .select('count')
+          .select('dhikr_id, count')
           .eq('user_id', user.id)
           .gte('created_at', dayStart) as List<dynamic>;
+
       var cloudTotal = 0;
+      final cloudMap = Map<String, int>.from(state.countsByDhikr);
+      final perDhikrCloud = <String, int>{};
+
       for (final row in rows) {
-        cloudTotal += ((row as Map<String, dynamic>)['count'] as num).toInt();
+        final m = row as Map<String, dynamic>;
+        final id = (m['dhikr_id'] as String?) ?? 'subhanallah';
+        final cnt = (m['count'] as num).toInt();
+        cloudTotal += cnt;
+        perDhikrCloud[id] = (perDhikrCloud[id] ?? 0) + cnt;
       }
-      if (cloudTotal > state.todayTotal) {
-        state = state.copyWith(todayTotal: cloudTotal);
-        await _saveTodayTotal(cloudTotal);
-      }
+
+      perDhikrCloud.forEach((id, cnt) {
+        if (cnt > (cloudMap[id] ?? 0)) cloudMap[id] = cnt;
+      });
+
+      final mergedTotal =
+          cloudTotal > state.todayTotal ? cloudTotal : state.todayTotal;
+      state = state.copyWith(
+        todayTotal: mergedTotal,
+        countsByDhikr: cloudMap,
+      );
+      await _saveLocalState(mergedTotal, cloudMap);
     } catch (_) {}
   }
 
@@ -176,10 +196,18 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     final savedDate = prefs.getString('tasbih_date');
     final todayKey = DateTime.now().toIso8601String().substring(0, 10);
     if (savedDate == todayKey) {
-      state = state.copyWith(todayTotal: prefs.getInt('tasbih_today') ?? 0);
+      final total = prefs.getInt('tasbih_today') ?? 0;
+      final mapRaw = prefs.getString('tasbih_counts_map');
+      final map = <String, int>{};
+      if (mapRaw != null && mapRaw.isNotEmpty) {
+        final decoded = jsonDecode(mapRaw) as Map<String, dynamic>;
+        decoded.forEach((k, v) => map[k] = (v as num).toInt());
+      }
+      state = state.copyWith(todayTotal: total, countsByDhikr: map);
     } else {
       await prefs.setString('tasbih_date', todayKey);
       await prefs.setInt('tasbih_today', 0);
+      await prefs.remove('tasbih_counts_map');
     }
     await _loadCustomDhikr(prefs);
   }
@@ -202,6 +230,14 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     state = state.copyWith(presets: [...kDefaultDhikrPresets, ...custom]);
   }
 
+  Future<void> _saveLocalState(int total, Map<String, int> countsMap) async {
+    final prefs = await SharedPreferences.getInstance();
+    final todayKey = DateTime.now().toIso8601String().substring(0, 10);
+    await prefs.setString('tasbih_date', todayKey);
+    await prefs.setInt('tasbih_today', total);
+    await prefs.setString('tasbih_counts_map', jsonEncode(countsMap));
+  }
+
   Future<void> addCustomDhikr(String title, int target) async {
     final clean = title.trim();
     if (clean.isEmpty) return;
@@ -216,7 +252,6 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     state = state.copyWith(
       presets: updated,
       activeDhikr: preset,
-      count: 0,
       target: target,
       justHitMilestone: false,
     );
@@ -228,21 +263,10 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     await prefs.setString('custom_dhikr_list', jsonEncode(customOnly));
   }
 
-
-  Future<void> _saveTodayTotal(int total) async {
-    final prefs = await SharedPreferences.getInstance();
-    final todayKey = DateTime.now().toIso8601String().substring(0, 10);
-    await prefs.setString('tasbih_date', todayKey);
-    await prefs.setInt('tasbih_today', total);
-  }
-
   void selectDhikr(DhikrPreset preset) {
-    _countedInCurrentUtterance = 0;
     state = state.copyWith(
       activeDhikr: preset,
-      count: 0,
       target: preset.defaultTarget,
-      lastTranscript: '',
       justHitMilestone: false,
     );
   }
@@ -259,35 +283,45 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     state = state.copyWith(notificationsEnabled: !state.notificationsEnabled);
   }
 
-  void resetCurrent() {
-    _countedInCurrentUtterance = 0;
-    state = state.copyWith(count: 0, justHitMilestone: false);
+  Future<void> resetCurrent() async {
+    final updatedMap = Map<String, int>.from(state.countsByDhikr);
+    updatedMap[state.activeDhikr.id] = 0;
+    state = state.copyWith(
+      countsByDhikr: updatedMap,
+      justHitMilestone: false,
+    );
+    await _saveLocalState(state.todayTotal, updatedMap);
   }
 
-  Future<void> incrementBy(int delta) async {
+  Future<void> incrementBy(int delta, {DhikrPreset? forPreset}) async {
     ChimeService.unlock();
     if (delta <= 0) return;
 
-    final now = DateTime.now();
-    if (now.difference(_lastIncrementAt).inMilliseconds < 250) return;
-    _lastIncrementAt = now;
-
-    final prevCount = state.count;
+    final preset = forPreset ?? state.activeDhikr;
+    final prevCount = state.countsByDhikr[preset.id] ?? 0;
     final nextCount = prevCount + delta;
     final nextToday = state.todayTotal + delta;
 
-    final hitMilestone = state.target > 0 &&
-        (nextCount ~/ state.target) > (prevCount ~/ state.target);
+    final updatedMap = Map<String, int>.from(state.countsByDhikr);
+    updatedMap[preset.id] = nextCount;
+
+    final activeTarget =
+        (preset.id == state.activeDhikr.id) ? state.target : preset.defaultTarget;
+
+    final hitMilestone = activeTarget > 0 &&
+        (nextCount ~/ activeTarget) > (prevCount ~/ activeTarget);
 
     state = state.copyWith(
-      count: nextCount,
+      activeDhikr: preset,
+      target: activeTarget,
+      countsByDhikr: updatedMap,
       todayTotal: nextToday,
       justHitMilestone: hitMilestone,
     );
 
-    await _saveTodayTotal(nextToday);
+    await _saveLocalState(nextToday, updatedMap);
     unawaited(_scoreboardRepo
-        .recordTasbih(dhikrId: state.activeDhikr.id, delta: delta)
+        .recordTasbih(dhikrId: preset.id, delta: delta)
         .then((_) {
       _ref.read(scoreboardRefreshProvider.notifier).state++;
     }));
@@ -299,7 +333,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
       if (state.notificationsEnabled) {
         ChimeService.playMilestone();
         await NotificationService.showMilestoneNotification(
-          dhikrTitle: state.activeDhikr.title,
+          dhikrTitle: preset.title,
           count: nextCount,
         );
       }
@@ -321,18 +355,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     if (!_speechReady) {
       _speechReady = await _speech.initialize(
         onStatus: _handleSpeechStatus,
-        onError: (err) {
-          state = state.copyWith(statusMessage: 'خطأ في المايك: ${err.errorMsg}');
-          if (err.errorMsg == 'aborted' || err.errorMsg == 'not-allowed') {
-            _userWantsListening = false;
-            state = state.copyWith(
-              isListening: false,
-              statusMessage: 'توقّف المايك (${err.errorMsg}) — تأكد من تفعيل الإملاء (Dictation) في إعدادات الجهاز وعدم استخدام المايك في تطبيق آخر، ثم اضغط ابدأ.',
-            );
-          } else if (_userWantsListening && !kIsWeb) {
-            _scheduleRestart();
-          }
-        },
+        onError: _handleSpeechError,
       );
     }
 
@@ -345,16 +368,16 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
     }
 
     _userWantsListening = true;
-    _countedInCurrentUtterance = 0;
+    _countedPerDhikrInUtterance.clear();
     state = state.copyWith(
       isListening: true,
-      statusMessage: 'جاري الاستماع... سبّح بصوتك',
+      statusMessage: 'جاري الاستماع لكل الأذكار تلقائياً... سبّح بصوتك',
     );
     await _beginSession();
   }
 
   Future<void> _beginSession() async {
-    _countedInCurrentUtterance = 0;
+    _countedPerDhikrInUtterance.clear();
     String localeId = kIsWeb ? 'ar-EG' : 'ar_EG';
 
     if (!kIsWeb) {
@@ -362,7 +385,8 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
         final locales = await _speech.locales();
         final hasEg = locales.any((l) => l.localeId.toLowerCase() == 'ar_eg');
         if (!hasEg) {
-          final anyAr = locales.where((l) => l.localeId.toLowerCase().startsWith('ar'));
+          final anyAr =
+              locales.where((l) => l.localeId.toLowerCase().startsWith('ar'));
           if (anyAr.isNotEmpty) localeId = anyAr.first.localeId;
         }
       } catch (_) {}
@@ -381,33 +405,38 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
         final words = result.recognizedWords;
         state = state.copyWith(lastTranscript: words);
 
-        final matchedTotal = ArabicNormalizer.countOccurrences(
-          words,
-          state.activeDhikr.voiceVariants,
-        );
-
-        if (matchedTotal > _countedInCurrentUtterance) {
-          final delta = matchedTotal - _countedInCurrentUtterance;
-          _countedInCurrentUtterance = matchedTotal;
-          incrementBy(delta);
+        // Scan ALL dhikr presets simultaneously and route each to its own counter!
+        for (final preset in state.presets) {
+          final matchedTotal = ArabicNormalizer.countOccurrences(
+            words,
+            preset.voiceVariants,
+          );
+          final alreadyCounted = _countedPerDhikrInUtterance[preset.id] ?? 0;
+          if (matchedTotal > alreadyCounted) {
+            final delta = matchedTotal - alreadyCounted;
+            _countedPerDhikrInUtterance[preset.id] = matchedTotal;
+            incrementBy(delta, forPreset: preset);
+          }
         }
 
         if (result.finalResult) {
-          _countedInCurrentUtterance = 0;
+          _countedPerDhikrInUtterance.clear();
         }
       },
     );
   }
 
   void _handleSpeechStatus(String status) {
-    if ((status == 'done' || status == 'notListening') && _userWantsListening && !kIsWeb) {
+    if ((status == 'done' || status == 'notListening') &&
+        _userWantsListening &&
+        !kIsWeb) {
       _scheduleRestart();
     }
   }
 
   void _scheduleRestart() {
     _restartTimer?.cancel();
-    _restartTimer = Timer(const Duration(milliseconds: 350), () {
+    _restartTimer = Timer(const Duration(milliseconds: 300), () {
       if (_userWantsListening && !_speech.isListening) {
         _beginSession();
       }
@@ -417,6 +446,7 @@ class TasbihController extends StateNotifier<TasbihState> with WidgetsBindingObs
   Future<void> stopListening() async {
     _userWantsListening = false;
     _restartTimer?.cancel();
+    _countedPerDhikrInUtterance.clear();
     try {
       await _speech.cancel();
     } catch (_) {}
