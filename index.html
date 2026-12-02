@@ -43,6 +43,7 @@
   </script>
 
   <style>
+    html, body { background: #042516 !important; margin: 0; }
     #zad-loader {
       position: fixed; inset: 0; z-index: 99999; overflow: hidden;
       background: radial-gradient(circle at 50% 38%, #0C5C38 0%, #053A22 52%, #021E11 100%);
@@ -122,12 +123,12 @@
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var el = document.getElementById('zad-loader');
-      if (el) { setTimeout(function(){ el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 650); }, 450); }
+      if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 550); }
     });
     setTimeout(function () {
       var el = document.getElementById('zad-loader');
       if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 650); }
-    }, 6500);
+    }, 25000);
   </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
