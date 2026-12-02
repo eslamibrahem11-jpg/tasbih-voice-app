@@ -180,4 +180,125 @@ const List<AdhkarItem> kMorningAdhkar = [
   ),
 ];
 
-const List<AdhkarItem> kEveningAdhkar = kMorningAdhkar;
+const List<AdhkarItem> kEveningAdhkar = [
+  AdhkarItem(
+    id: 'e_amsayna_mulk',
+    titles: {'ar': 'أمسينا وأمسى الملك لله', 'en': 'Evening Praise & Refuge'},
+    text: 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ.',
+    targetCount: 1,
+    virtues: {
+      'ar': 'دعاء جامع لخير الليلة والاستعاذة من الكسل وشرور الليل وعذاب القبر والنار.',
+      'en': 'Comprehensive evening supplication asking for the night’s goodness and refuge from harm.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_kursi',
+    titles: {'ar': 'آية الكرسي', 'en': 'Ayat Al-Kursi'},
+    text: 'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ.',
+    targetCount: 1,
+    virtues: {
+      'ar': 'من قالها حين يمسي أُجير من الجن حتى يصبح.',
+      'en': 'Whoever recites it in the evening is protected until morning.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_ikhlas',
+    titles: {'ar': 'سورة الإخلاص', 'en': 'Surah Al-Ikhlas'},
+    text: 'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ.',
+    targetCount: 3,
+    virtues: {
+      'ar': 'تعدل ثلث القرآن، ومن قالها مع المعوذتين ثلاثاً حين يمسي كفته من كل شيء.',
+      'en': 'Equals a third of the Quran; reciting it 3 times with Al-Falaq & An-Nas suffices against everything.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_falaq',
+    titles: {'ar': 'سورة الفلق', 'en': 'Surah Al-Falaq'},
+    text: 'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ.',
+    targetCount: 3,
+    virtues: {
+      'ar': 'حصن ووقاية من الحسد والسحر وشرور الليل والمخلوقات بإذن الله.',
+      'en': 'Protection from envy, harm, and darkness of the night by Allah’s permission.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_nas',
+    titles: {'ar': 'سورة الناس', 'en': 'Surah An-Nas'},
+    text: 'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ.',
+    targetCount: 3,
+    virtues: {
+      'ar': 'حفظ من وساوس الشيطان وشرور الإنس والجن طوال الليل.',
+      'en': 'Protection from the whispers of Shaytan and harm of mankind and jinn.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_sayyid',
+    titles: {'ar': 'سيد الاستغفار', 'en': 'Sayyid Al-Istighfar'},
+    text: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.',
+    targetCount: 1,
+    virtues: {
+      'ar': 'من قالها موقناً بها حين يمسي فمات من ليلته دخل الجنة.',
+      'en': 'Whoever recites it with conviction in the evening and passes away that night enters Paradise.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_bika_amsayna',
+    titles: {'ar': 'اللهم بك أمسينا وبك أصبحنا', 'en': 'By You We Reach Evening'},
+    text: 'اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.',
+    targetCount: 10,
+    virtues: {
+      'ar': 'تفويض الأمر والحياة والموت لله وحده مع إقبال المساء.',
+      'en': 'Entrusting life, death, and our ultimate return to Allah alone as evening arrives.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_radeet',
+    titles: {'ar': 'رضيت بالله رباً', 'en': 'Pleased with Allah as Lord'},
+    text: 'رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا وَبِمُحَمَّدٍ ﷺ نَبِيًّا.',
+    targetCount: 3,
+    virtues: {
+      'ar': 'من قالها ثلاثاً حين يمسي كان حقاً على الله أن يرضيه يوم القيامة.',
+      'en': 'Whoever recites it 3 times in the evening, Allah will surely please them on the Day of Judgment.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_hasbi',
+    titles: {'ar': 'حسبي الله لا إله إلا هو', 'en': 'Allah is Sufficient for Me'},
+    text: 'حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.',
+    targetCount: 7,
+    virtues: {
+      'ar': 'من قالها حين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة.',
+      'en': 'Reciting it 7 times in the evening suffices you against all worries of this world and the Hereafter.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_astaghfir',
+    titles: {'ar': 'أستغفر الله وأتوب إليه', 'en': 'Seeking Forgiveness'},
+    text: 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.',
+    targetCount: 3,
+    virtues: {
+      'ar': 'سبب لمغفرة الذنوب وانشراح الصدر وتفريج الكروب.',
+      'en': 'A means for forgiveness of sins, peace of heart, and relief from distress.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_subhan_100',
+    titles: {'ar': 'سبحان الله وبحمده (١٠٠ مرة)', 'en': 'SubhanAllahi wa Bihamdihi (100x)'},
+    text: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.',
+    targetCount: 100,
+    virtues: {
+      'ar': 'حُطّت خطاياه وإن كانت مثل زبد البحر، ولم يأتِ أحد يوم القيامة بأفضل مما جاء به إلا من زاد عليه.',
+      'en': 'Your sins are forgiven even if they are like the foam of the sea.',
+    },
+  ),
+  AdhkarItem(
+    id: 'e_tahlil_100',
+    titles: {'ar': 'التهليل (١٠٠ مرة)', 'en': 'La ilaha illallah (100x)'},
+    text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.',
+    targetCount: 100,
+    virtues: {
+      'ar': 'عدل عشر رقاب، وتُكتب له مئة حسنة، وتُمحى مئة سيئة، وحرز من الشيطان.',
+      'en': 'Reward of freeing 10 slaves, 100 good deeds written, 100 sins erased, and protection from Shaytan.',
+    },
+  ),
+];
