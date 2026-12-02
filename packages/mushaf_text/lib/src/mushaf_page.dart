@@ -373,31 +373,38 @@ class _MushafPageState extends State<MushafPage> {
       if (words == null) {
         final role = reference?.reservedRoles[lineNo];
         if (role is BannerRole) {
-          final name = Quran.surah(role.surah).nameArabic;
-          final painter = _measure(
-            TextSpan(
-          text: 'سُورَةُ ${_kVocalizedSurahs[(role.surah - 1).clamp(0, 113)]}',
-          style: TextStyle(
-            fontFamily: 'AmiriBanner',
-            fontSize: fontSize * 0.90,
-            fontWeight: FontWeight.w700,
-            height: 1.05,
-            color: mushafBannerTextColor ?? colors.accent,
-          ),
-        ),
-          );
-          final boxTop = bandTop + pitch * _bannerInset;
-          final boxHeight = pitch * _bannerHeight;
-          banners.add(
-            _DrawnBox(
-              top: boxTop,
-              height: boxHeight,
-              painter: painter,
-              left: (size.width - painter.width) / 2,
-              textTop: boxTop + (boxHeight - painter.height) / 2 + boxHeight * 0.04,
+        final code = role.surah.toString().padLeft(3, '0');
+        final bannerH = (size.width / 8.33).clamp(pitch * 0.80, pitch * 1.12);
+        final boxTop = bandTop + (pitch - bannerH) / 2;
+        final painter = _measure(
+          TextSpan(
+            style: TextStyle(
+              fontFamily: 'SurahNames',
+              fontSize: bannerH * 0.62,
+              height: 1.0,
+              fontFeatures: const [
+                ui.FontFeature.enable('liga'),
+                ui.FontFeature.enable('calt'),
+              ],
+              color: mushafBannerTextColor ?? colors.accent,
             ),
-          );
-        } else if (role is BasmalaRole) {
+            children: [
+              const TextSpan(text: 'surah'),
+              const TextSpan(text: '\u200F'),
+              TextSpan(text: code),
+            ],
+          ),
+        );
+        banners.add(
+          _DrawnBox(
+            top: boxTop,
+            height: bannerH,
+            painter: painter,
+            left: (size.width - painter.width) / 2,
+            textTop: boxTop + (bannerH - painter.height) / 2,
+          ),
+        );
+      } else if (role is BasmalaRole) {
           final painter = _measure(
             TextSpan(text: _basmala, style: _style(fontSize * 1.05, colors.ink)),
           );
@@ -775,7 +782,22 @@ class _MushafPainter extends CustomPainter {
               ..strokeWidth = 1,
           );
       }
-      b.painter.paint(canvas, Offset(b.left, b.textTop));
+      final cx = size.width / 2;
+      final cy = b.top + b.height / 2;
+      final maxW = size.width * 0.40;
+      final maxH = b.height * 0.64;
+      final scaleW = b.painter.width > 0 ? maxW / b.painter.width : 1.0;
+      final scaleH = b.painter.height > 0 ? maxH / b.painter.height : 1.0;
+      final sMin = scaleW < scaleH ? scaleW : scaleH;
+      final scale = sMin < 1.0 ? sMin : 1.0;
+      canvas.save();
+      canvas.translate(cx, cy);
+      canvas.scale(scale, scale);
+      b.painter.paint(
+        canvas,
+        Offset(-b.painter.width / 2, -b.painter.height / 2),
+      );
+      canvas.restore();
     }
 
     // 4) the basmala
