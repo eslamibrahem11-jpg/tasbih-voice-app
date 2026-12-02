@@ -39,3 +39,9 @@ flutter:
   assets:
     - assets/quran/
   uses-material-design: true
+
+  fonts:
+    - family: AmiriBanner
+      fonts:
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700

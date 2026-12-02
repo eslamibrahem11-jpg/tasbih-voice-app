@@ -57,6 +57,28 @@ ui.Image? mushafBannerImage;
 Color? mushafBannerTextColor;
 Color? mushafAccentColor;
 
+const List<String> _kVocalizedSurahs = [
+  'الْفَاتِحَةِ', 'الْبَقَرَةِ', 'آلِ عِمْرَانَ', 'النِّسَاءِ', 'الْمَائِدَةِ', 'الْأَنْعَامِ',
+  'الْأَعْرَافِ', 'الْأَنْفَالِ', 'التَّوْبَةِ', 'يُونُسَ', 'هُودٍ', 'يُوسُفَ',
+  'الرَّعْدِ', 'إِبْرَاهِيمَ', 'الْحِجْرِ', 'النَّحْلِ', 'الْإِسْرَاءِ', 'الْكَهْفِ',
+  'مَرْيَمَ', 'طٰهٰ', 'الْأَنْبِيَاءِ', 'الْحَجِّ', 'الْمُؤْمِنُونَ', 'النُّورِ',
+  'الْفُرْقَانِ', 'الشُّعَرَاءِ', 'النَّمْلِ', 'الْقَصَصِ', 'الْعَنْكَبُوتِ', 'الرُّومِ',
+  'لُقْمَانَ', 'السَّجْدَةِ', 'الْأَحْزَابِ', 'سَبَإٍ', 'فَاطِرٍ', 'يٰسٓ',
+  'الصَّافَّاتِ', 'صٓ', 'الزُّمَرِ', 'غَافِرٍ', 'فُصِّلَتْ', 'الشُّورَىٰ',
+  'الزُّخْرُفِ', 'الدُّخَانِ', 'الْجَاثِيَةِ', 'الْأَحْقَافِ', 'مُحَمَّدٍ', 'الْفَتْحِ',
+  'الْحُجُرَاتِ', 'قٓ', 'الذَّارِيَاتِ', 'الطُّورِ', 'النَّجْمِ', 'الْقَمَرِ',
+  'الرَّحْمَٰنِ', 'الْوَاقِعَةِ', 'الْحَدِيدِ', 'الْمُجَادِلَةِ', 'الْحَشْرِ', 'الْمُمْتَحَنَةِ',
+  'الصَّفِّ', 'الْجُمُعَةِ', 'الْمُنَافِقُونَ', 'التَّغَابُنِ', 'الطَّلَاقِ', 'التَّحْرِيمِ',
+  'الْمُلْكِ', 'الْقَلَمِ', 'الْحَاقَّةِ', 'الْمَعَارِجِ', 'نُوحٍ', 'الْجِنِّ',
+  'الْمُزَّمِّلِ', 'الْمُدَّثِّرِ', 'الْقِيَامَةِ', 'الْإِنْسَانِ', 'الْمُرْسَلَاتِ', 'النَّبَإِ',
+  'النَّازِعَاتِ', 'عَبَسَ', 'التَّكْوِيرِ', 'الْإِنْفِطَارِ', 'الْمُطَفِّفِينَ', 'الْإِنْشِقَاقِ',
+  'الْبُرُوجِ', 'الطَّارِقِ', 'الْأَعْلَىٰ', 'الْغَاشِيَةِ', 'الْفَجْرِ', 'الْبَلَدِ',
+  'الشَّمْسِ', 'اللَّيْلِ', 'الضُّحَىٰ', 'الشَّرْحِ', 'التِّينِ', 'الْعَلَقِ',
+  'الْقَدْرِ', 'الْبَيِّنَةِ', 'الزَّلْزَلَةِ', 'الْعَادِيَاتِ', 'الْقَارِعَةِ', 'التَّكَاثُرِ',
+  'الْعَصْرِ', 'الْهُمَزَةِ', 'الْفِيلِ', 'قُرَيْشٍ', 'الْمَاعُونِ', 'الْكَوْثَرِ',
+  'الْكَافِرُونَ', 'النَّصْرِ', 'الْمَسَدِ', 'الْإِخْلَاصِ', 'الْفَلَقِ', 'النَّاسِ',
+];
+
 class MushafPage extends StatefulWidget {
   const MushafPage({
     super.key,
@@ -353,7 +375,16 @@ class _MushafPageState extends State<MushafPage> {
         if (role is BannerRole) {
           final name = Quran.surah(role.surah).nameArabic;
           final painter = _measure(
-            TextSpan(text: 'سُورَةُ $name', style: _style(fontSize * 0.82, mushafBannerTextColor ?? (mushafAccentColor ?? colors.accent))),
+            TextSpan(
+          text: 'سُورَةُ ${_kVocalizedSurahs[(role.surah - 1).clamp(0, 113)]}',
+          style: TextStyle(
+            fontFamily: 'AmiriBanner',
+            fontSize: fontSize * 0.90,
+            fontWeight: FontWeight.w700,
+            height: 1.05,
+            color: mushafBannerTextColor ?? colors.accent,
+          ),
+        ),
           );
           final boxTop = bandTop + pitch * _bannerInset;
           final boxHeight = pitch * _bannerHeight;
@@ -363,7 +394,7 @@ class _MushafPageState extends State<MushafPage> {
               height: boxHeight,
               painter: painter,
               left: (size.width - painter.width) / 2,
-              textTop: boxTop + (boxHeight - painter.height) / 2,
+              textTop: boxTop + (boxHeight - painter.height) / 2 + boxHeight * 0.04,
             ),
           );
         } else if (role is BasmalaRole) {
@@ -720,18 +751,18 @@ class _MushafPainter extends CustomPainter {
     for (final b in drawing.banners) {
       final dst = Rect.fromLTWH(0, b.top, size.width, b.height);
       if (mushafBannerImage != null) {
-        final src = Rect.fromLTWH(
-          0,
-          0,
-          mushafBannerImage!.width.toDouble(),
-          mushafBannerImage!.height.toDouble(),
-        );
+        final w = mushafBannerImage!.width.toDouble();
+        final h = mushafBannerImage!.height.toDouble();
+        final src = Rect.fromLTRB(8, 8, w - 8, h - 8);
+        canvas.save();
+        canvas.clipRRect(RRect.fromRectAndRadius(dst, const Radius.circular(6)));
         canvas.drawImageRect(
           mushafBannerImage!,
           src,
           dst,
           Paint()..filterQuality = FilterQuality.high,
         );
+        canvas.restore();
       } else {
         final rect = RRect.fromRectAndRadius(dst, const Radius.circular(8));
         canvas
