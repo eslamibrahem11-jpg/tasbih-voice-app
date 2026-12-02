@@ -205,7 +205,7 @@ class AppTheme {
             preset.cardColor.withValues(alpha: preset.isLight ? 0.92 : 0.88),
         indicatorColor: preset.primary.withValues(alpha: 0.2),
         labelTextStyle: WidgetStateProperty.all(
-          GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600),
+          GoogleFonts.cairo(fontSize: 10.5, fontWeight: FontWeight.w700),
         ),
       ),
     );

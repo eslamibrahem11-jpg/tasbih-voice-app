@@ -217,6 +217,14 @@ class S {
       'ar': 'تسجيل الخروج', 'en': 'Sign Out', 'fr': 'Déconnexion',
       'tr': 'Çıkış Yap', 'id': 'Keluar', 'ur': 'سائن آؤٹ', 'es': 'Cerrar Sesión',
     },
+    'tab_quran': {
+      'ar': 'القرآن', 'en': 'Quran', 'fr': 'Coran', 'tr': 'Kur’an',
+      'id': 'Al-Qur’an', 'ur': 'قرآن', 'es': 'Corán',
+    },
+    'quran_title': {
+      'ar': 'القرآن الكريم', 'en': 'The Holy Quran', 'fr': 'Le Saint Coran',
+      'tr': 'Kur’an-ı Kerim', 'id': 'Al-Qur’an Al-Karim', 'ur': 'قرآن کریم', 'es': 'El Sagrado Corán',
+    },
   };
 
   static String tr(AppLanguage lang, String key) {

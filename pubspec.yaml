@@ -25,6 +25,7 @@ dependencies:
   supabase_flutter: ^2.8.3
   shared_preferences: ^2.3.3
   intl: any
+  quran: ^1.3.1
 
 dev_dependencies:
   flutter_test:

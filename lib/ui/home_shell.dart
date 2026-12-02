@@ -1,3 +1,4 @@
+import '../features/quran/ui/quran_screen.dart';
 import '../features/tasbih/data/dhikr_presets.dart';
 import '../features/tasbih/logic/tasbih_controller.dart';
 import '../core/l10n/app_strings.dart';
@@ -22,6 +23,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   static const _screens = [
     TasbihScreen(),
+    QuranScreen(),
     AdhkarScreen(),
     PrayerScreen(),
     QiblaScreen(),
@@ -53,6 +55,11 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               icon: Icon(Icons.mic_none_rounded),
               selectedIcon: Icon(Icons.mic_rounded),
               label: S.tr(lang, 'tab_tasbih'),
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.auto_stories_outlined),
+              selectedIcon: Icon(Icons.auto_stories_rounded),
+              label: S.tr(lang, 'tab_quran'),
             ),
             NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
