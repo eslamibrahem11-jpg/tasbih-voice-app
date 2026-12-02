@@ -41,6 +41,9 @@ flutter:
   uses-material-design: true
 
   fonts:
+    - family: SurahNames
+      fonts:
+        - asset: assets/fonts/sura_names.ttf
     - family: AmiriBanner
       fonts:
         - asset: assets/fonts/Amiri-Bold.ttf
