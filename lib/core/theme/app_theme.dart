@@ -38,7 +38,7 @@ class AppThemePreset {
 const List<AppThemePreset> kAppThemes = [
   AppThemePreset(
     id: 'emerald',
-    nameAr: 'زمردي 3D',
+    nameAr: 'زمردي',
     isLight: false,
     primary: Color(0xFF10B981),
     accent: Color(0xFFD4AF37),
@@ -53,7 +53,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'burgundy',
-    nameAr: 'عنّابي 3D',
+    nameAr: 'عنّابي',
     isLight: false,
     primary: Color(0xFFE11D48),
     accent: Color(0xFFE8C574),
@@ -68,7 +68,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'obsidian',
-    nameAr: 'أسود 3D',
+    nameAr: 'أسود',
     isLight: false,
     primary: Color(0xFFE2E8F0),
     accent: Color(0xFF94A3B8),
@@ -83,7 +83,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'pearl',
-    nameAr: 'أبيض 3D',
+    nameAr: 'أبيض',
     isLight: true,
     primary: Color(0xFF0F766E),
     accent: Color(0xFFB45309),
@@ -98,7 +98,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'ruby',
-    nameAr: 'أحمر 3D',
+    nameAr: 'أحمر',
     isLight: false,
     primary: Color(0xFFEF4444),
     accent: Color(0xFFFBBF24),
@@ -113,7 +113,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'sapphire',
-    nameAr: 'أزرق 3D',
+    nameAr: 'أزرق',
     isLight: false,
     primary: Color(0xFF3B82F6),
     accent: Color(0xFF38BDF8),
@@ -233,7 +233,7 @@ class ThreeDBackground extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          // Top-right 3D Ambient Light Orb
+          // Top-right Ambient Light Orb
           Positioned(
             top: -110,
             right: -90,
@@ -254,7 +254,7 @@ class ThreeDBackground extends StatelessWidget {
               ),
             ),
           ),
-          // Bottom-left 3D Depth Orb
+          // Bottom-left Depth Orb
           Positioned(
             bottom: -120,
             left: -90,
@@ -347,7 +347,7 @@ void showThemePickerSheet(BuildContext context, WidgetRef ref) {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // 3D Sphere preview
+                          // Sphere preview
                           Container(
                             width: 42,
                             height: 42,
