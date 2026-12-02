@@ -1,3 +1,4 @@
+import 'core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,12 +28,13 @@ class TasbihVoiceApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final preset = ref.watch(themeControllerProvider);
+    final lang = ref.watch(languageProvider);
     return MaterialApp(
       title: 'زاد',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(preset),
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
+      locale: lang.locale,
+      supportedLocales: AppLanguage.values.map((l) => l.locale).toList(),
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

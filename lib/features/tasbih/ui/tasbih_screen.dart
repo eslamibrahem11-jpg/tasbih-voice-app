@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -174,6 +175,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
     final isSignedIn = SupabaseConfig.isConfigured &&
         Supabase.instance.client.auth.currentUser != null;
     final themePreset = ref.watch(themeControllerProvider);
+    final lang = ref.watch(languageProvider);
 
     return SafeArea(
         child: Padding(
@@ -210,7 +212,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'مجموع اليوم: ${state.todayTotal} تسبيحة',
+                    '${S.tr(lang, 'today_total')} ${state.todayTotal}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: themePreset.primary,
                           fontWeight: FontWeight.w700,
@@ -218,6 +220,14 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   ),
                   Row(
                     children: [
+                      IconButton(
+                        tooltip: S.tr(lang, 'language_label'),
+                        onPressed: () => showLanguagePickerSheet(context, ref),
+                        icon: Icon(
+                          Icons.language_rounded,
+                          color: themePreset.accent,
+                        ),
+                      ),
                       IconButton(
                         tooltip: 'تغيير المظهر',
                         onPressed: () => showThemePickerSheet(context, ref),
@@ -301,12 +311,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                               color: Colors.white.withValues(alpha: 0.16),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.add_rounded, size: 18),
                               SizedBox(width: 4),
-                              Text('ذكر مخصص', style: TextStyle(fontSize: 13)),
+                              Text(S.tr(lang, 'custom_dhikr'), style: const TextStyle(fontSize: 13)),
                             ],
                           ),
                         ),
@@ -403,7 +413,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   ),
                 ),
                 child: Text(
-                  'الهدف: 33',
+                  S.tr(lang, 'target_33'),
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
@@ -627,8 +637,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   ),
                   label: Text(
                     state.isListening
-                        ? 'إيقاف الاستماع'
-                        : 'ابدأ التسبيح بالصوت',
+                        ? S.tr(lang, 'stop_voice')
+                        : S.tr(lang, 'start_voice'),
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

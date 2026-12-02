@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'dart:async';
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
@@ -74,6 +75,7 @@ class _NextPrayerBannerState extends ConsumerState<NextPrayerBanner> {
   @override
   Widget build(BuildContext context) {
     final country = ref.watch(selectedCountryProvider);
+    final lang = ref.watch(languageProvider);
     final code = country?.code ?? 'GPS';
     if (_loadedCountryCode != code) {
       _loadedCountryCode = code;
@@ -105,7 +107,7 @@ class _NextPrayerBannerState extends ConsumerState<NextPrayerBanner> {
               ),
               const SizedBox(width: 8),
               Text(
-                'الصلاة القادمة: $_prayerName ($timeStr)',
+                '${S.tr(lang, 'next_prayer')}: $_prayerName ($timeStr)',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import '../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
@@ -28,6 +29,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final preset = ref.watch(themeControllerProvider);
+    final lang = ref.watch(languageProvider);
     return ThreeDBackground(
       preset: preset,
       child: Scaffold(
@@ -36,31 +38,31 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.mic_none_rounded),
               selectedIcon: Icon(Icons.mic_rounded),
-              label: 'التسبيح',
+              label: S.tr(lang, 'tab_tasbih'),
             ),
             NavigationDestination(
               icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book_rounded),
-              label: 'الأذكار',
+              label: S.tr(lang, 'tab_adhkar'),
             ),
             NavigationDestination(
               icon: Icon(Icons.access_time_rounded),
               selectedIcon: Icon(Icons.access_time_filled_rounded),
-              label: 'المواقيت',
+              label: S.tr(lang, 'tab_prayer'),
             ),
             NavigationDestination(
               icon: Icon(Icons.explore_outlined),
               selectedIcon: Icon(Icons.explore_rounded),
-              label: 'القبلة',
+              label: S.tr(lang, 'tab_qibla'),
             ),
             NavigationDestination(
               icon: Icon(Icons.emoji_events_outlined),
               selectedIcon: Icon(Icons.emoji_events_rounded),
-              label: 'المتصدرين',
+              label: S.tr(lang, 'tab_board'),
             ),
           ],
         ),

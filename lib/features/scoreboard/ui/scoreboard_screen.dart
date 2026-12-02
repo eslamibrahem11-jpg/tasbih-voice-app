@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/config/supabase_config.dart';
@@ -96,6 +97,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(scoreboardRepoProvider);
+    final lang = ref.watch(languageProvider);
     ref.watch(scoreboardRefreshProvider);
 
     return SafeArea(
@@ -108,7 +110,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'لوحة المتصدرين',
+                  S.tr(lang, 'leaderboard_title'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -133,7 +135,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                     FilledButton.tonalIcon(
                       onPressed: _showAddFriendDialog,
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                      label: const Text('إضافة صديق'),
+                      label: Text(S.tr(lang, 'add_friend')),
                     ),
                   ],
                 ),
@@ -159,13 +161,13 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
             SizedBox(
               width: double.infinity,
               child: SegmentedButton<LeaderboardPeriod>(
-                segments: const [
+                segments: [
                   ButtonSegment(
-                      value: LeaderboardPeriod.daily, label: Text('اليوم')),
+                      value: LeaderboardPeriod.daily, label: Text(S.tr(lang, 'period_daily'))),
                   ButtonSegment(
-                      value: LeaderboardPeriod.weekly, label: Text('الأسبوع')),
+                      value: LeaderboardPeriod.weekly, label: Text(S.tr(lang, 'period_weekly'))),
                   ButtonSegment(
-                      value: LeaderboardPeriod.monthly, label: Text('الشهر')),
+                      value: LeaderboardPeriod.monthly, label: Text(S.tr(lang, 'period_monthly'))),
                 ],
                 selected: {_period},
                 onSelectionChanged: (set) =>
@@ -178,16 +180,16 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
             SizedBox(
               width: double.infinity,
               child: SegmentedButton<bool>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: true,
                     icon: Icon(Icons.group_rounded, size: 18),
-                    label: Text('الأصدقاء فقط'),
+                    label: Text(S.tr(lang, 'friends_only')),
                   ),
                   ButtonSegment(
                     value: false,
                     icon: Icon(Icons.public_rounded, size: 18),
-                    label: Text('الكل'),
+                    label: Text(S.tr(lang, 'global_all')),
                   ),
                 ],
                 selected: {_friendsOnly},
