@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -213,11 +214,13 @@ class AppTheme {
 
 class ThreeDBackground extends StatelessWidget {
   final AppThemePreset preset;
+  final List<bool> litLanterns;
   final Widget child;
 
   const ThreeDBackground({
     super.key,
     required this.preset,
+    this.litLanterns = const [],
     required this.child,
   });
 
@@ -283,6 +286,7 @@ class ThreeDBackground extends StatelessWidget {
                   color: preset.primary,
                   accent: preset.accent,
                   isLight: preset.isLight,
+                  litLanterns: litLanterns,
                 ),
               ),
             ),
@@ -420,72 +424,226 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
   final Color color;
   final Color accent;
   final bool isLight;
+  final List<bool> litLanterns;
 
   _IslamicArtBackgroundPainter({
     required this.color,
     required this.accent,
     required this.isLight,
+    required this.litLanterns,
   });
+
+  void _drawSkyStar(Canvas canvas, Offset center, double r, Paint paint) {
+    final path = Path();
+    for (var i = 0; i < 8; i++) {
+      final radius = i.isEven ? r : r * 0.28;
+      final angle = i * math.pi / 4;
+      final p = Offset(
+        center.dx + math.cos(angle) * radius,
+        center.dy + math.sin(angle) * radius,
+      );
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  void _drawHangingCrescent(Canvas canvas, double x, double stringEndY, Color gold) {
+    final linePaint = Paint()
+      ..color = gold.withValues(alpha: isLight ? 0.22 : 0.18)
+      ..strokeWidth = 0.9;
+    canvas.drawLine(Offset(x, 0), Offset(x, stringEndY - 6), linePaint);
+
+    final ringPaint = Paint()
+      ..color = gold.withValues(alpha: isLight ? 0.32 : 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0;
+    canvas.drawCircle(Offset(x, stringEndY - 3), 3, ringPaint);
+
+    // Delicate hollow golden crescent
+    final outer = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x, stringEndY + 11), radius: 10));
+    final inner = Path()
+      ..addOval(Rect.fromCircle(center: Offset(x + 4.5, stringEndY + 8.5), radius: 8.5));
+    final crescent = Path.combine(PathOperation.difference, outer, inner);
+    canvas.drawPath(crescent, ringPaint);
+  }
+
+  void _drawLantern(
+    Canvas canvas,
+    double x,
+    double topY,
+    bool isLit,
+    Color gold,
+  ) {
+    // 1. Slender hanging string from top edge
+    final stringPaint = Paint()
+      ..color = gold.withValues(alpha: isLit ? 0.55 : (isLight ? 0.24 : 0.18))
+      ..strokeWidth = 0.9;
+    canvas.drawLine(Offset(x, 0), Offset(x, topY - 4), stringPaint);
+
+    // Small top ring
+    final strokePaint = Paint()
+      ..color = gold.withValues(alpha: isLit ? 0.85 : (isLight ? 0.34 : 0.24))
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = isLit ? 1.35 : 1.0;
+    canvas.drawCircle(Offset(x, topY - 2), 3.0, strokePaint);
+
+    const w = 22.0;
+    const h = 34.0;
+    final bodyTop = topY + 9.0;
+    final bodyBot = bodyTop + h;
+    final center = Offset(x, bodyTop + h * 0.48);
+
+    // 2. If Lit (dhikr reached 33+), paint warm radiant golden glow behind & inside lantern!
+    if (isLit) {
+      final haloRect = Rect.fromCircle(center: center, radius: 52);
+      final haloPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFF3B0).withValues(alpha: isLight ? 0.55 : 0.42),
+            gold.withValues(alpha: isLight ? 0.28 : 0.22),
+            Colors.transparent,
+          ],
+          stops: const [0.0, 0.45, 1.0],
+        ).createShader(haloRect);
+      canvas.drawCircle(center, 52, haloPaint);
+
+      final innerGlow = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFFFFBE6).withValues(alpha: 0.92),
+            const Color(0xFFF5C542).withValues(alpha: 0.72),
+          ],
+        ).createShader(Rect.fromCenter(center: center, width: w, height: h));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(x - w / 2 + 2, bodyTop + 2, x + w / 2 - 2, bodyBot - 2),
+          const Radius.circular(3),
+        ),
+        innerGlow,
+      );
+    }
+
+    // 3. Top dome cap of lantern
+    final dome = Path()
+      ..moveTo(x - w * 0.42, bodyTop)
+      ..quadraticBezierTo(x, topY - 1, x + w * 0.42, bodyTop);
+    canvas.drawPath(dome, strokePaint);
+
+    // Top cornice & bottom cornice bars
+    canvas.drawRect(
+      Rect.fromLTRB(x - w * 0.54, bodyTop, x + w * 0.54, bodyTop + 3),
+      strokePaint,
+    );
+    canvas.drawRect(
+      Rect.fromLTRB(x - w * 0.54, bodyBot - 3, x + w * 0.54, bodyBot),
+      strokePaint,
+    );
+
+    // Main lantern frame
+    canvas.drawRect(
+      Rect.fromLTRB(x - w * 0.46, bodyTop + 3, x + w * 0.46, bodyBot - 3),
+      strokePaint,
+    );
+
+    // Inner Islamic pointed arch window
+    final arch = Path()
+      ..moveTo(x - w * 0.28, bodyBot - 4)
+      ..lineTo(x - w * 0.28, bodyTop + 13)
+      ..quadraticBezierTo(x, bodyTop + 5, x + w * 0.28, bodyTop + 13)
+      ..lineTo(x + w * 0.28, bodyBot - 4);
+    canvas.drawPath(arch, strokePaint);
+
+    // Bottom curved base
+    final baseCurve = Path()
+      ..moveTo(x - w * 0.36, bodyBot)
+      ..quadraticBezierTo(x, bodyBot + 7, x + w * 0.36, bodyBot);
+    canvas.drawPath(baseCurve, strokePaint);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
-    final silhouettePaint = Paint()
-      ..color = color.withValues(alpha: isLight ? 0.06 : 0.07)
-      ..style = PaintingStyle.fill;
+    final gold = accent;
 
-    // 1. Subtle Mosque Dome & Minarets Silhouette at bottom
+    // 1. Subtle decorative scalloped garlands along the very top edge
+    final garlandPaint = Paint()
+      ..color = gold.withValues(alpha: isLight ? 0.22 : 0.16)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9;
+    final segW = size.width / 4;
+    for (var i = 0; i < 4; i++) {
+      final sx = i * segW;
+      final gPath = Path()
+        ..moveTo(sx, 0)
+        ..quadraticBezierTo(sx + segW / 2, 22, sx + segW, 0);
+      canvas.drawPath(gPath, garlandPaint);
+    }
+
+    // 2. Subtle sky stars scattered across upper sky (NO hanging stars!)
+    final starPaint = Paint()
+      ..color = gold.withValues(alpha: isLight ? 0.35 : 0.28)
+      ..style = PaintingStyle.fill;
+    const starCoords = [
+      (0.06, 0.08, 3.2),
+      (0.18, 0.05, 2.2),
+      (0.33, 0.09, 2.8),
+      (0.50, 0.04, 3.0),
+      (0.66, 0.08, 2.4),
+      (0.82, 0.05, 3.2),
+      (0.94, 0.10, 2.5),
+      (0.14, 0.19, 2.0),
+      (0.47, 0.16, 2.2),
+      (0.77, 0.18, 2.4),
+      (0.91, 0.22, 2.0),
+    ];
+    for (final (fx, fy, r) in starCoords) {
+      _drawSkyStar(canvas, Offset(size.width * fx, size.height * fy), r, starPaint);
+    }
+
+    // 3. Two delicate hanging crescents tucked cleanly between lanterns
+    _drawHangingCrescent(canvas, size.width * 0.34, 46, gold);
+    _drawHangingCrescent(canvas, size.width * 0.66, 42, gold);
+
+    // 4. Six Hanging Lanterns — each tied 1-to-1 to the 6 core Adhkar (lights up when >= 33!)
+    const lanternLayout = [
+      (0.09, 54.0),
+      (0.24, 34.0),
+      (0.42, 62.0),
+      (0.58, 56.0),
+      (0.76, 36.0),
+      (0.91, 58.0),
+    ];
+    for (var i = 0; i < lanternLayout.length; i++) {
+      final (fx, topY) = lanternLayout[i];
+      final isLit = i < litLanterns.length ? litLanterns[i] : false;
+      _drawLantern(canvas, size.width * fx, topY, isLit, gold);
+    }
+
+    // 5. Subtle Mosque Dome Silhouette at bottom edge
+    final silhouettePaint = Paint()
+      ..color = color.withValues(alpha: isLight ? 0.05 : 0.06)
+      ..style = PaintingStyle.fill;
     final baseY = size.height;
     final cx = size.width * 0.5;
-    final domeW = size.width * 0.44;
-    final domeH = 95.0;
-
+    final domeW = size.width * 0.42;
+    const domeH = 80.0;
     final dome = Path()
       ..moveTo(cx - domeW / 2, baseY)
       ..quadraticBezierTo(cx - domeW * 0.42, baseY - domeH * 0.72, cx, baseY - domeH)
       ..quadraticBezierTo(cx + domeW * 0.42, baseY - domeH * 0.72, cx + domeW / 2, baseY)
       ..close();
     canvas.drawPath(dome, silhouettePaint);
-
-    // Left & Right Minarets
-    for (final side in [-1.0, 1.0]) {
-      final mx = cx + side * (domeW * 0.58);
-      final minRect = Rect.fromLTWH(mx - 8, baseY - 125, 16, 125);
-      canvas.drawRect(minRect, silhouettePaint);
-      final cap = Path()
-        ..moveTo(mx - 11, baseY - 125)
-        ..lineTo(mx, baseY - 152)
-        ..lineTo(mx + 11, baseY - 125)
-        ..close();
-      canvas.drawPath(cap, silhouettePaint);
-    }
-
-    // 2. Subtle Prayer Beads (Subha) Arc across top-left corner
-    final beadPaint = Paint()
-      ..color = accent.withValues(alpha: isLight ? 0.14 : 0.10)
-      ..style = PaintingStyle.fill;
-    final stringPaint = Paint()
-      ..color = accent.withValues(alpha: isLight ? 0.10 : 0.06)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    final arcCenter = Offset(size.width * 0.08, size.height * 0.12);
-    const radius = 145.0;
-    canvas.drawArc(
-      Rect.fromCircle(center: arcCenter, radius: radius),
-      -0.1,
-      1.75,
-      false,
-      stringPaint,
-    );
-    for (var i = 0; i < 11; i++) {
-      final angle = 0.05 + (i * 0.155);
-      final bx = arcCenter.dx + radius * math.cos(angle);
-      final by = arcCenter.dy + radius * math.sin(angle);
-      canvas.drawCircle(Offset(bx, by), i == 5 ? 6.5 : 4.5, beadPaint);
-    }
   }
 
   @override
   bool shouldRepaint(covariant _IslamicArtBackgroundPainter old) =>
-      old.color != color || old.accent != accent || old.isLight != isLight;
+      old.color != color ||
+      old.accent != accent ||
+      old.isLight != isLight ||
+      !listEquals(old.litLanterns, litLanterns);
 }

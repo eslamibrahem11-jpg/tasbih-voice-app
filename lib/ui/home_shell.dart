@@ -1,3 +1,5 @@
+import '../features/tasbih/data/dhikr_presets.dart';
+import '../features/tasbih/logic/tasbih_controller.dart';
 import '../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,8 +32,13 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   Widget build(BuildContext context) {
     final preset = ref.watch(themeControllerProvider);
     final lang = ref.watch(languageProvider);
+    final counts = ref.watch(tasbihControllerProvider.select((s) => s.countsByDhikr));
+    final litLanterns = kDefaultDhikrPresets
+        .map((p) => (counts[p.id] ?? 0) >= 33)
+        .toList();
     return ThreeDBackground(
       preset: preset,
+      litLanterns: litLanterns,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: IndexedStack(index: _index, children: _screens),
