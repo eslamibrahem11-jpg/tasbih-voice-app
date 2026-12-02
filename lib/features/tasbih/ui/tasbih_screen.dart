@@ -70,6 +70,40 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
     super.dispose();
   }
 
+  void _showResetDialog(BuildContext context, TasbihController controller, String currentTitle) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('تصفير العدّاد'),
+        content: const Text('اختر نوع التصفير المطلوب:'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          OutlinedButton(
+            onPressed: () {
+              controller.resetCurrent();
+              Navigator.pop(ctx);
+            },
+            child: Text('تصفير "$currentTitle" فقط'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              controller.resetAll();
+              Navigator.pop(ctx);
+            },
+            child: const Text('تصفير الكل'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showAddCustomDhikrDialog(
     BuildContext context,
     TasbihController controller,
@@ -202,8 +236,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                         ),
                       ),
                       IconButton(
-                        tooltip: 'تصفير الذكر الحالي',
-                        onPressed: controller.resetCurrent,
+                        tooltip: 'تصفير العدّاد',
+                        onPressed: () => _showResetDialog(context, controller, state.activeDhikr.title),
                         icon: const Icon(Icons.refresh_rounded),
                       ),
                       IconButton(

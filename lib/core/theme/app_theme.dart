@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -275,6 +276,17 @@ class ThreeDBackground extends StatelessWidget {
               ),
             ),
           ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _IslamicArtBackgroundPainter(
+                  color: preset.primary,
+                  accent: preset.accent,
+                  isLight: preset.isLight,
+                ),
+              ),
+            ),
+          ),
           child,
         ],
       ),
@@ -401,4 +413,79 @@ void showThemePickerSheet(BuildContext context, WidgetRef ref) {
       },
     ),
   );
+}
+
+
+class _IslamicArtBackgroundPainter extends CustomPainter {
+  final Color color;
+  final Color accent;
+  final bool isLight;
+
+  _IslamicArtBackgroundPainter({
+    required this.color,
+    required this.accent,
+    required this.isLight,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final silhouettePaint = Paint()
+      ..color = color.withValues(alpha: isLight ? 0.06 : 0.07)
+      ..style = PaintingStyle.fill;
+
+    // 1. Subtle Mosque Dome & Minarets Silhouette at bottom
+    final baseY = size.height;
+    final cx = size.width * 0.5;
+    final domeW = size.width * 0.44;
+    final domeH = 95.0;
+
+    final dome = Path()
+      ..moveTo(cx - domeW / 2, baseY)
+      ..quadraticBezierTo(cx - domeW * 0.42, baseY - domeH * 0.72, cx, baseY - domeH)
+      ..quadraticBezierTo(cx + domeW * 0.42, baseY - domeH * 0.72, cx + domeW / 2, baseY)
+      ..close();
+    canvas.drawPath(dome, silhouettePaint);
+
+    // Left & Right Minarets
+    for (final side in [-1.0, 1.0]) {
+      final mx = cx + side * (domeW * 0.58);
+      final minRect = Rect.fromLTWH(mx - 8, baseY - 125, 16, 125);
+      canvas.drawRect(minRect, silhouettePaint);
+      final cap = Path()
+        ..moveTo(mx - 11, baseY - 125)
+        ..lineTo(mx, baseY - 152)
+        ..lineTo(mx + 11, baseY - 125)
+        ..close();
+      canvas.drawPath(cap, silhouettePaint);
+    }
+
+    // 2. Subtle Prayer Beads (Subha) Arc across top-left corner
+    final beadPaint = Paint()
+      ..color = accent.withValues(alpha: isLight ? 0.14 : 0.10)
+      ..style = PaintingStyle.fill;
+    final stringPaint = Paint()
+      ..color = accent.withValues(alpha: isLight ? 0.10 : 0.06)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    final arcCenter = Offset(size.width * 0.08, size.height * 0.12);
+    const radius = 145.0;
+    canvas.drawArc(
+      Rect.fromCircle(center: arcCenter, radius: radius),
+      -0.1,
+      1.75,
+      false,
+      stringPaint,
+    );
+    for (var i = 0; i < 11; i++) {
+      final angle = 0.05 + (i * 0.155);
+      final bx = arcCenter.dx + radius * math.cos(angle);
+      final by = arcCenter.dy + radius * math.sin(angle);
+      canvas.drawCircle(Offset(bx, by), i == 5 ? 6.5 : 4.5, beadPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _IslamicArtBackgroundPainter old) =>
+      old.color != color || old.accent != accent || old.isLight != isLight;
 }

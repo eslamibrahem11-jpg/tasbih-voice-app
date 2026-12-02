@@ -296,6 +296,15 @@ class TasbihController extends StateNotifier<TasbihState>
     await _saveLocalState(state.todayTotal, updatedMap);
   }
 
+  Future<void> resetAll() async {
+    state = state.copyWith(
+      countsByDhikr: const {},
+      todayTotal: 0,
+      justHitMilestone: false,
+    );
+    await _saveLocalState(0, const {});
+  }
+
   Future<void> incrementBy(int delta, {DhikrPreset? forPreset}) async {
     ChimeService.unlock();
     if (delta <= 0) return;
