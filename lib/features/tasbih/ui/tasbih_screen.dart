@@ -216,8 +216,6 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
             children: [
-              // Breathing room below hanging lanterns
-              const SizedBox(height: 52),
               // Majestic Arabic Calligraphic Quranic Verse Top Banner
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),

@@ -41,7 +41,10 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       litLanterns: litLanterns,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: IndexedStack(index: _index, children: _screens),
+        body: Padding(
+          padding: const EdgeInsets.only(top: 52),
+          child: IndexedStack(index: _index, children: _screens),
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (i) => setState(() => _index = i),
