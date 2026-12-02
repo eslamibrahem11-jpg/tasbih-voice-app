@@ -98,7 +98,7 @@ class ScoreboardRepository {
       return LeaderboardEntry(
         userId: map['user_id'] as String,
         displayName: (map['is_anonymous'] == true)
-            ? 'مُسبّح خفي'
+            ? (map['user_id'] == currentUserId ? 'مُسبّح خفي (أنت)' : 'مُسبّح خفي')
             : (map['display_name'] as String? ?? 'مستخدم'),
         totalCount: (map['total_count'] as num).toInt(),
         isCurrentUser: map['user_id'] == currentUserId,

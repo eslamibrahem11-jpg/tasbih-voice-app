@@ -142,12 +142,11 @@ class AuthService {
   Future<void> setAnonymousMode(bool isAnonymous) async {
     if (!SupabaseConfig.isConfigured) return;
     final client = Supabase.instance.client;
-    final user = client.auth.currentUser;
-    if (user == null) return;
-    await client
-        .from('profiles')
-        .update({'is_anonymous': isAnonymous})
-        .eq('id', user.id);
+    if (client.auth.currentUser == null) return;
+    await client.rpc(
+      'set_anonymous_mode',
+      params: {'p_anonymous': isAnonymous},
+    );
   }
 
   Future<void> signOut() async {

@@ -269,6 +269,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                   value: profile.isAnonymous,
                   onChanged: (val) async {
                     await auth.setAnonymousMode(val);
+                    ref.read(scoreboardRefreshProvider.notifier).state++;
                     _reload();
                   },
                 ),
