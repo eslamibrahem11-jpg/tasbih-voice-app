@@ -104978,7 +104978,7 @@ a2=a2.geB().e.a
 q=(a2==null?a0:a2.r)!=null}else q=!1
 p=a1.kj($.Me(),t._E)
 a1=A.Q(a3).ok.r
-a1=A.aY("\u0627\u0644\u0645\u0633\u0628\u062d\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629",a0,a0,a0,a0,a1==null?a0:a1.lA(B.V),a0,a0)
+a1=A.aY("\u0632\u0627\u062f",a0,a0,a0,a0,a1==null?a0:a1.lA(B.V),a0,a0)
 a2=A.Q(a3).ok.Q
 a2=a2==null?a0:a2.oe(p.d,B.eL)
 o=t.p
@@ -105193,7 +105193,7 @@ q=k?3:0
 p=B.o.cd(0.14)
 o=A.dC(24)
 n=(k?B.o:B.l).cd(0.08)
-return new A.D_(B.Sz,"\u0627\u0644\u0645\u0633\u0628\u062d\u0629 \u0627\u0644\u0635\u0648\u062a\u064a\u0629",j.avF(new A.qm(m,r,p,m,q,m,new A.d5(o,new A.bb(n,1,B.D,-1))),f,new A.rD(m,e.cd(k?0.92:0.88),m,m,m,g.cd(0.2),m,new A.bj(A.bf0().$2$fontSize$fontWeight(12,B.eL),t.RP),m,m,m,m),B.F,s),B.yF,B.a1Z,B.a2j,!1,m)}}
+return new A.D_(B.Sz,"\u0632\u0627\u062f",j.avF(new A.qm(m,r,p,m,q,m,new A.d5(o,new A.bb(n,1,B.D,-1))),f,new A.rD(m,e.cd(k?0.92:0.88),m,m,m,g.cd(0.2),m,new A.bj(A.bf0().$2$fontSize$fontWeight(12,B.eL),t.RP),m,m,m,m),B.F,s),B.yF,B.a1Z,B.a2j,!1,m)}}
 A.C9.prototype={
 ao(){return new A.a1W()}}
 A.a1W.prototype={
