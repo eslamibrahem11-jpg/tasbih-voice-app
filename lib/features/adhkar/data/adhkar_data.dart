@@ -29,7 +29,7 @@ const List<AdhkarItem> kMorningAdhkar = [
     virtues: {
       'ar': 'من قالها حين يصبح أُجير من الجن حتى يمسي.',
       'en': 'Whoever recites it in the morning is protected from harm until evening.',
-      'fr': 'Celui qui la récite le matin est protégé jusqu'au soir.',
+      'fr': 'Celui qui la récite le matin est protégé jusqu’au soir.',
       'tr': 'Sabah okuyan akşama kadar kötülüklerden korunur.',
       'id': 'Barang siapa membacanya di pagi hari akan dilindungi hingga petang.',
       'ur': 'جو صبح کے وقت پڑھے شام تک حفاظت میں رہتا ہے۔',
@@ -59,7 +59,7 @@ const List<AdhkarItem> kMorningAdhkar = [
     id: 'm_sayyid',
     titles: {
       'ar': 'سيد الاستغفار', 'en': 'Sayyid Al-Istighfar (Master of Forgiveness)',
-      'fr': 'Maître de la demande de pardon', 'tr': 'Seyyidü'l-İstiğfar',
+      'fr': 'Maître de la demande de pardon', 'tr': 'Seyyidü’l-İstiğfar',
       'id': 'Sayyidul Istighfar', 'ur': 'سید الاستغفار', 'es': 'Súplica Suprema de Perdón',
     },
     text: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.',
@@ -78,15 +78,15 @@ const List<AdhkarItem> kMorningAdhkar = [
     id: 'm_bismillah',
     titles: {
       'ar': 'بسم الله الذي لا يضر مع اسمه شيء', 'en': 'In the Name of Allah (Protection)',
-      'fr': 'Au nom d'Allah (Protection)', 'tr': 'Bismillahillezi Duası',
+      'fr': 'Au nom d’Allah (Protection)', 'tr': 'Bismillahillezi Duası',
       'id': 'Bismillahilladzi La Yadhurru', 'ur': 'حفاظت کی دعا', 'es': 'En el Nombre de Allah (Protección)',
     },
     text: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.',
     targetCount: 3,
     virtues: {
       'ar': 'لم يضره شيء بإذن الله.',
-      'en': 'Nothing will harm you by Allah's permission.',
-      'fr': 'Rien ne vous nuira avec la permission d'Allah.',
+      'en': 'Nothing will harm you by Allah’s permission.',
+      'fr': 'Rien ne vous nuira avec la permission d’Allah.',
       'tr': 'Allah'ın izniyle hiçbir şey zarar veremez.',
       'id': 'Tidak ada sesuatu pun yang dapat membahayakanmu atas izin Allah.',
       'ur': 'اللہ کے حکم سے کوئی چیز نقصان نہیں پہنچائے گی۔',
@@ -105,7 +105,7 @@ const List<AdhkarItem> kMorningAdhkar = [
     virtues: {
       'ar': 'كفاه الله ما أهمّه من أمر الدنيا والآخرة.',
       'en': 'Allah will suffice you regarding all worries of this world and the Hereafter.',
-      'fr': 'Allah vous suffira face à tous les soucis de ce monde et de l'au-delà.',
+      'fr': 'Allah vous suffira face à tous les soucis de ce monde et de l’au-delà.',
       'tr': 'Allah dünya ve ahiret sıkıntılarına karşı ona yeter.',
       'id': 'Allah akan mencukupkan segala urusan dunia dan akhiratnya.',
       'ur': 'اللہ دنیا اور آخرت کے تمام غموں سے کافی ہو جائے گا۔',
@@ -124,7 +124,7 @@ const List<AdhkarItem> kMorningAdhkar = [
     virtues: {
       'ar': 'حُطّت خطاياه وإن كانت مثل زبد البحر.',
       'en': 'Your sins are forgiven even if they are like the foam of the sea.',
-      'fr': 'Vos péchés sont pardonnés même s'ils sont aussi nombreux que l'écume de la mer.',
+      'fr': 'Vos péchés sont pardonnés même s'ils sont aussi nombreux que l’écume de la mer.',
       'tr': 'Günahları deniz köpüğü kadar olsa bile bağışlanır.',
       'id': 'Dosa-dosanya diampuni meski sebanyak buih di lautan.',
       'ur': 'گناہ معاف کر دیے جاتے ہیں چاہے سمندر کی جھاگ کے برابر ہوں۔',

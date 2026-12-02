@@ -172,7 +172,7 @@ class S {
     'isha': {'ar': 'العشاء', 'en': 'Isha', 'fr': 'Isha', 'tr': 'Yatsı', 'id': 'Isya', 'ur': 'عشاء', 'es': 'Isha'},
     'qibla_kaaba': {
       'ar': 'الكعبة المشرفة', 'en': 'Holy Kaaba', 'fr': 'Sainte Kaaba',
-      'tr': 'Kâbe-i Muazzama', 'id': 'Ka'bah', 'ur': 'خانہ کعبہ', 'es': 'Sagrada Kaaba',
+      'tr': 'Kâbe-i Muazzama', 'id': 'Ka’bah', 'ur': 'خانہ کعبہ', 'es': 'Sagrada Kaaba',
     },
     'qibla_aligned': {
       'ar': 'أنت الآن في اتجاه القبلة تماماً ✨', 'en': 'You are facing the Qibla ✨',
@@ -184,20 +184,20 @@ class S {
       'tr': 'Canlı Pusulayı Aç', 'id': 'Aktifkan Kompas', 'ur': 'لائیو کمپاس چلائیں', 'es': 'Activar Brújula',
     },
     'qibla_tip': {
-      'ar': 'ملاحظة: على الآيفون والآيباد اضغط "تفعيل البوصلة الحية" وأمسك الجهاز أفقياً.',
-      'en': 'Tip: Tap "Enable Live Compass" and hold your device flat.',
-      'fr': 'Astuce : Appuyez sur "Activer la boussole" et tenez votre appareil à plat.',
-      'tr': 'İpucu: "Canlı Pusulayı Aç"a dokunun ve cihazı yatay tutun.',
-      'id': 'Tips: Ketuk "Aktifkan Kompas" dan pegang perangkat secara datar.',
+      'ar': 'ملاحظة: على الآيفون والآيباد اضغط «تفعيل البوصلة الحية» وأمسك الجهاز أفقياً.',
+      'en': 'Tip: Tap «Enable Live Compass» and hold your device flat.',
+      'fr': 'Astuce : Appuyez sur «Activer la boussole» et tenez votre appareil à plat.',
+      'tr': 'İpucu: «Canlı Pusulayı Aç»a dokunun ve cihazı yatay tutun.',
+      'id': 'Tips: Ketuk «Aktifkan Kompas» dan pegang perangkat secara datar.',
       'ur': 'نوٹ: لائیو کمپاس پر ٹیپ کریں اور موبائل کو سیدھا رکھیں۔',
-      'es': 'Consejo: Pulsa "Activar Brújula" y mantén el dispositivo plano.',
+      'es': 'Consejo: Pulsa «Activar Brújula» y mantén el dispositivo plano.',
     },
     'invite_code': {
-      'ar': 'رمز الدعوة الخاص بك', 'en': 'Your Invite Code', 'fr': 'Votre code d'invitation',
+      'ar': 'رمز الدعوة الخاص بك', 'en': 'Your Invite Code', 'fr': 'Votre code d’invitation',
       'tr': 'Davet Kodunuz', 'id': 'Kode Undangan Anda', 'ur': 'آپ کا دعوتی کوڈ', 'es': 'Tu Código de Invitación',
     },
     'friend_requests': {
-      'ar': 'طلبات الصداقة', 'en': 'Friend Requests', 'fr': 'Demandes d'amis',
+      'ar': 'طلبات الصداقة', 'en': 'Friend Requests', 'fr': 'Demandes d’amis',
       'tr': 'Arkadaşlık İstekleri', 'id': 'Permintaan Pertemanan', 'ur': 'دوستی کی درخواستیں', 'es': 'Solicitudes de Amistad',
     },
     'no_requests': {
