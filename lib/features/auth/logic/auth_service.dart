@@ -139,14 +139,19 @@ class AuthService {
     }
   }
 
-  Future<void> setAnonymousMode(bool isAnonymous) async {
-    if (!SupabaseConfig.isConfigured) return;
+  Future<String?> setAnonymousMode(bool isAnonymous) async {
+    if (!SupabaseConfig.isConfigured) return 'Supabase غير مُعدّ.';
     final client = Supabase.instance.client;
-    if (client.auth.currentUser == null) return;
-    await client.rpc(
-      'set_anonymous_mode',
-      params: {'p_anonymous': isAnonymous},
-    );
+    if (client.auth.currentUser == null) return 'يرجى تسجيل الدخول أولاً.';
+    try {
+      await client.rpc(
+        'set_anonymous_mode',
+        params: {'p_anonymous': isAnonymous},
+      );
+      return null;
+    } catch (e) {
+      return 'تعذر تحديث الوضع الخفي: $e';
+    }
   }
 
   Future<void> signOut() async {

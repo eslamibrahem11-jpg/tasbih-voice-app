@@ -16,6 +16,7 @@ class ProfileSheet extends ConsumerStatefulWidget {
 class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   Future<UserProfile?>? _profileFuture;
   Future<List<FriendRequestItem>>? _requestsFuture;
+  bool? _anonOverride;
 
   @override
   void initState() {
@@ -266,11 +267,25 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('الوضع الخفي في الترتيب'),
                   subtitle: const Text('يظهر اسمك بصيغة "مُسبّح خفي" لدى الآخرين'),
-                  value: profile.isAnonymous,
+                  value: _anonOverride ?? profile.isAnonymous,
                   onChanged: (val) async {
-                    await auth.setAnonymousMode(val);
-                    ref.read(scoreboardRefreshProvider.notifier).state++;
-                    _reload();
+                    setState(() => _anonOverride = val);
+                    final err = await auth.setAnonymousMode(val);
+                    if (!context.mounted) return;
+                    if (err != null) {
+                      setState(() => _anonOverride = !val);
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(err)));
+                    } else {
+                      ref.read(scoreboardRefreshProvider.notifier).state++;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(val
+                              ? 'تم تفعيل الوضع الخفي في الترتيب'
+                              : 'تم إظهار اسمك في الترتيب'),
+                        ),
+                      );
+                    }
                   },
                 ),
                 const SizedBox(height: 8),
