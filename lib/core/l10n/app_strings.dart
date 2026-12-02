@@ -152,6 +152,71 @@ class S {
       'id': 'Dzikir Pagi & Petang', 'ur': 'صبح و شام کے اذکار',
       'es': 'Adhkar Mañana y Tarde',
     },
+    'adhkar_morning': {
+      'ar': 'أذكار الصباح', 'en': 'Morning Adhkar', 'fr': 'Adhkar du Matin',
+      'tr': 'Sabah Zikirleri', 'id': 'Dzikir Pagi', 'ur': 'صبح کے اذکار', 'es': 'Adhkar Mañana',
+    },
+    'adhkar_evening': {
+      'ar': 'أذكار المساء', 'en': 'Evening Adhkar', 'fr': 'Adhkar du Soir',
+      'tr': 'Akşam Zikirleri', 'id': 'Dzikir Petang', 'ur': 'شام کے اذکار', 'es': 'Adhkar Tarde',
+    },
+    'done_badge': {
+      'ar': 'تم ✓', 'en': 'Done ✓', 'fr': 'Fait ✓', 'tr': 'Tamam ✓',
+      'id': 'Selesai ✓', 'ur': 'مکمل ✓', 'es': 'Hecho ✓',
+    },
+    'fajr': {'ar': 'الفجر', 'en': 'Fajr', 'fr': 'Fajr', 'tr': 'İmsak', 'id': 'Subuh', 'ur': 'فجر', 'es': 'Fajr'},
+    'sunrise': {'ar': 'الشروق', 'en': 'Sunrise', 'fr': 'Lever du soleil', 'tr': 'Güneş', 'id': 'Terbit', 'ur': 'طلوع آفتاب', 'es': 'Amanecer'},
+    'dhuhr': {'ar': 'الظهر', 'en': 'Dhuhr', 'fr': 'Dhuhr', 'tr': 'Öğle', 'id': 'Dzuhur', 'ur': 'ظہر', 'es': 'Dhuhr'},
+    'asr': {'ar': 'العصر', 'en': 'Asr', 'fr': 'Asr', 'tr': 'İkindi', 'id': 'Ashar', 'ur': 'عصر', 'es': 'Asr'},
+    'maghrib': {'ar': 'المغرب', 'en': 'Maghrib', 'fr': 'Maghrib', 'tr': 'Akşam', 'id': 'Maghrib', 'ur': 'مغرب', 'es': 'Maghrib'},
+    'isha': {'ar': 'العشاء', 'en': 'Isha', 'fr': 'Isha', 'tr': 'Yatsı', 'id': 'Isya', 'ur': 'عشاء', 'es': 'Isha'},
+    'qibla_kaaba': {
+      'ar': 'الكعبة المشرفة', 'en': 'Holy Kaaba', 'fr': 'Sainte Kaaba',
+      'tr': 'Kâbe-i Muazzama', 'id': 'Ka'bah', 'ur': 'خانہ کعبہ', 'es': 'Sagrada Kaaba',
+    },
+    'qibla_aligned': {
+      'ar': 'أنت الآن في اتجاه القبلة تماماً ✨', 'en': 'You are facing the Qibla ✨',
+      'fr': 'Vous faites face à la Qibla ✨', 'tr': 'Kıble yönündesiniz ✨',
+      'id': 'Anda menghadap Kiblat ✨', 'ur': 'آپ قبلہ رخ ہیں ✨', 'es': 'Estás mirando hacia la Qibla ✨',
+    },
+    'qibla_enable': {
+      'ar': 'تفعيل البوصلة الحية', 'en': 'Enable Live Compass', 'fr': 'Activer la boussole',
+      'tr': 'Canlı Pusulayı Aç', 'id': 'Aktifkan Kompas', 'ur': 'لائیو کمپاس چلائیں', 'es': 'Activar Brújula',
+    },
+    'qibla_tip': {
+      'ar': 'ملاحظة: على الآيفون والآيباد اضغط "تفعيل البوصلة الحية" وأمسك الجهاز أفقياً.',
+      'en': 'Tip: Tap "Enable Live Compass" and hold your device flat.',
+      'fr': 'Astuce : Appuyez sur "Activer la boussole" et tenez votre appareil à plat.',
+      'tr': 'İpucu: "Canlı Pusulayı Aç"a dokunun ve cihazı yatay tutun.',
+      'id': 'Tips: Ketuk "Aktifkan Kompas" dan pegang perangkat secara datar.',
+      'ur': 'نوٹ: لائیو کمپاس پر ٹیپ کریں اور موبائل کو سیدھا رکھیں۔',
+      'es': 'Consejo: Pulsa "Activar Brújula" y mantén el dispositivo plano.',
+    },
+    'invite_code': {
+      'ar': 'رمز الدعوة الخاص بك', 'en': 'Your Invite Code', 'fr': 'Votre code d'invitation',
+      'tr': 'Davet Kodunuz', 'id': 'Kode Undangan Anda', 'ur': 'آپ کا دعوتی کوڈ', 'es': 'Tu Código de Invitación',
+    },
+    'friend_requests': {
+      'ar': 'طلبات الصداقة', 'en': 'Friend Requests', 'fr': 'Demandes d'amis',
+      'tr': 'Arkadaşlık İstekleri', 'id': 'Permintaan Pertemanan', 'ur': 'دوستی کی درخواستیں', 'es': 'Solicitudes de Amistad',
+    },
+    'no_requests': {
+      'ar': 'لا توجد طلبات صداقة معلّقة حالياً.', 'en': 'No pending friend requests.',
+      'fr': 'Aucune demande en attente.', 'tr': 'Bekleyen istek yok.',
+      'id': 'Tidak ada permintaan tertunda.', 'ur': 'کوئی زیر التوا درخواست نہیں۔', 'es': 'No hay solicitudes pendientes.',
+    },
+    'anon_mode': {
+      'ar': 'الوضع الخفي في الترتيب', 'en': 'Anonymous Mode', 'fr': 'Mode Anonyme',
+      'tr': 'Gizli Mod', 'id': 'Mode Anonim', 'ur': 'خفیہ موڈ', 'es': 'Modo Anónimo',
+    },
+    'anon_active': {
+      'ar': 'الوضع الخفي مُفعّل', 'en': 'Anonymous Mode Active', 'fr': 'Mode Anonyme Actif',
+      'tr': 'Gizli Mod Aktif', 'id': 'Mode Anonim Aktif', 'ur': 'خفیہ موڈ فعال ہے', 'es': 'Modo Anónimo Activo',
+    },
+    'sign_out': {
+      'ar': 'تسجيل الخروج', 'en': 'Sign Out', 'fr': 'Déconnexion',
+      'tr': 'Çıkış Yap', 'id': 'Keluar', 'ur': 'سائن آؤٹ', 'es': 'Cerrar Sesión',
+    },
   };
 
   static String tr(AppLanguage lang, String key) {

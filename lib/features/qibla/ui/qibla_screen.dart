@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:adhan/adhan.dart';
@@ -138,8 +139,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                           : AppTheme.goldAccent,
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'الكعبة المشرفة',
+                    Text(
+                      S.tr(ref.watch(languageProvider), 'qibla_kaaba'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
@@ -155,7 +156,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
         if (hasHeading)
           Text(
             isAligned
-                ? 'أنت الآن في اتجاه القبلة تماماً ✨'
+                ? S.tr(ref.watch(languageProvider), 'qibla_aligned')
                 : 'أدِر الجهاز ${signedDiff > 0 ? "يميناً" : "يساراً"} بمقدار ${signedDiff.abs().toStringAsFixed(0)}°',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: isAligned ? AppTheme.emeraldPrimary : Colors.white,
@@ -182,7 +183,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
               label: Text(
                 _compassRequested
                     ? 'حرّك الجهاز لتفعيل البوصلة...'
-                    : 'تفعيل البوصلة الحية',
+                    : S.tr(ref.watch(languageProvider), 'qibla_enable'),
               ),
             ),
           ],
@@ -194,6 +195,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
   @override
   Widget build(BuildContext context) {
     final country = ref.watch(selectedCountryProvider);
+    final lang = ref.watch(languageProvider);
 
     return SafeArea(
       child: Padding(
@@ -212,7 +214,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'اتجاه القبلة',
+                      S.tr(lang, 'qibla_title'),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -241,7 +243,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
                   ),
                 const Spacer(),
                 Text(
-                  'ملاحظة: على الآيفون والآيباد اضغط "تفعيل البوصلة الحية" وأمسك الجهاز أفقياً.',
+                  S.tr(lang, 'qibla_tip'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme

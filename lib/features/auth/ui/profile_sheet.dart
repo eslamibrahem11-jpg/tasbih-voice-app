@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -45,6 +46,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   Widget build(BuildContext context) {
     final auth = ref.read(authServiceProvider);
     final isAnon = ref.watch(anonymousModeProvider);
+    final lang = ref.watch(languageProvider);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
@@ -143,7 +145,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'الوضع الخفي مُفعّل',
+                                    S.tr(lang, 'anon_active'),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -174,8 +176,8 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'رمز الدعوة الخاص بك',
+                          Text(
+                            S.tr(lang, 'invite_code'),
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                           Text(
@@ -217,7 +219,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'طلبات الصداقة (${reqs.length})',
+                              '${S.tr(lang, 'friend_requests')} (${reqs.length})',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleSmall
@@ -289,7 +291,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                 const SizedBox(height: 8),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('الوضع الخفي في الترتيب'),
+                  title: Text(S.tr(lang, 'anon_mode')),
                   subtitle: const Text('يظهر اسمك بصيغة "مُسبّح خفي" لدى الآخرين'),
                   value: isAnon,
                   onChanged: (val) async {
@@ -319,7 +321,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                     if (context.mounted) Navigator.pop(context);
                   },
                   icon: const Icon(Icons.logout_rounded),
-                  label: const Text('تسجيل الخروج'),
+                  label: Text(S.tr(lang, 'sign_out')),
                 ),
               ],
             );

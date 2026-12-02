@@ -1,3 +1,4 @@
+import '../../../core/l10n/app_strings.dart';
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -100,7 +101,8 @@ class PrayerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedCountry = ref.watch(selectedCountryProvider);
-    final formatter = DateFormat('hh:mm a', 'ar');
+    final lang = ref.watch(languageProvider);
+    final formatter = DateFormat('hh:mm a', lang.code);
 
     return SafeArea(
       child: Padding(
@@ -112,7 +114,7 @@ class PrayerScreen extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'مواقيت الصلاة',
+                  S.tr(lang, 'prayer_title'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -179,7 +181,7 @@ class PrayerScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'الصلاة القادمة: ${PrayerService.prayerArabicName(bundle.nextPrayer)}',
+                                  '${S.tr(lang, 'next_prayer')}: ${S.tr(lang, bundle.nextPrayer == Prayer.none ? 'fajr' : bundle.nextPrayer.name)}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 24,
@@ -224,7 +226,7 @@ class PrayerScreen extends ConsumerWidget {
                                   : AppTheme.goldAccent,
                             ),
                             title: Text(
-                              PrayerService.prayerArabicName(row.$1),
+                              S.tr(lang, row.$1.name),
                               style: TextStyle(
                                 fontWeight:
                                     isNext ? FontWeight.bold : FontWeight.w500,
