@@ -259,16 +259,31 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   tooltip: 'المتصدرون',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                        appBar: AppBar(
-                          backgroundColor: Colors.transparent,
-                          elevation: 0,
-                          title: const Text('المتصدرون'),
+                      builder: (_) => Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: themePreset.isLight
+                                ? const [Color(0xFFF7F4EC), Color(0xFFEBE6D9)]
+                                : [
+                                    Color.lerp(const Color(0xFF0A1412), themePreset.primary, 0.22)!,
+                                    const Color(0xFF070D0B),
+                                  ],
+                          ),
                         ),
-                        body: const SafeArea(
-                          top: false,
-                          child: ScoreboardScreen(),
+                        child: Scaffold(
+                          backgroundColor: Colors.transparent,
+                          appBar: AppBar(
+                            backgroundColor: Colors.transparent,
+                            elevation: 0,
+                            foregroundColor: themePreset.isLight ? const Color(0xFF1A1A1A) : Colors.white,
+                            title: const Text('المتصدرون'),
+                          ),
+                          body: const SafeArea(
+                            top: false,
+                            child: ScoreboardScreen(),
+                          ),
                         ),
                       ),
                     ),
@@ -285,7 +300,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                     bool notif = state.notificationsEnabled;
                     showModalBottomSheet(
                       context: context,
-                      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                      useRootNavigator: true,
+                      isScrollControlled: true,
+                      barrierColor: Colors.black.withValues(alpha: 0.65),
+                      backgroundColor: themePreset.isLight
+                          ? const Color(0xFFF7F5EE)
+                          : Color.lerp(const Color(0xFF0E1916), themePreset.primary, 0.16),
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                       ),

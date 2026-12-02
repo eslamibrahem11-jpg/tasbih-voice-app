@@ -88,99 +88,21 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(items.length, (i) {
+                  child: Builder(
+                  builder: (context) {
+                    Widget buildSideTab(int i) {
                       final selected = _index == i;
                       final (iconOut, iconSel, label) = items[i];
-                  if (i == 2) {
-                    final fg = selected
-                        ? const Color(0xFF231504)
-                        : (preset.isLight
-                            ? const Color(0xFF7A5410)
-                            : const Color(0xFFF3D486));
-                    return Expanded(
-                      flex: 2,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => setState(() => _index = i),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOutCubic,
-                          height: double.infinity,
-                          margin: const EdgeInsets.symmetric(horizontal: 3),
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: selected
-                                  ? const [Color(0xFFF1CF7A), Color(0xFFC8922F)]
-                                  : [
-                                      const Color(0xFFE5BE67).withValues(
-                                        alpha: preset.isLight ? 0.28 : 0.22,
-                                      ),
-                                      const Color(0xFFB88326).withValues(
-                                        alpha: preset.isLight ? 0.22 : 0.16,
-                                      ),
-                                    ],
-                            ),
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(
-                              color: const Color(0xFFE8C26A).withValues(
-                                alpha: selected ? 0.95 : 0.65,
-                              ),
-                              width: selected ? 1.5 : 1.1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFD9A641).withValues(
-                                  alpha: selected ? 0.42 : 0.18,
-                                ),
-                                blurRadius: selected ? 12 : 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  'الْقُرْآنُ الْكَرِيمُ',
-                                  maxLines: 1,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: FontWeight.w800,
-                                    height: 1.1,
-                                    color: fg,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Icon(
-                                Icons.menu_book_rounded,
-                                size: 18,
-                                color: fg,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }
                       return Expanded(
-                        flex: selected ? 2 : 1,
+                        flex: selected ? 3 : 2,
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => setState(() => _index = i),
                           child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 260),
+                            duration: const Duration(milliseconds: 240),
                             curve: Curves.easeOutCubic,
                             height: double.infinity,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
                             decoration: BoxDecoration(
                               color: selected
                                   ? preset.primary.withValues(
@@ -190,8 +112,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                               borderRadius: BorderRadius.circular(28),
                               border: selected
                                   ? Border.all(
-                                      color: preset.primary
-                                          .withValues(alpha: 0.45),
+                                      color: preset.primary.withValues(alpha: 0.45),
                                       width: 1,
                                     )
                                   : null,
@@ -199,30 +120,24 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                AnimatedScale(
-                                  scale: selected ? 1.16 : 0.96,
-                                  duration: const Duration(milliseconds: 240),
-                                  child: Icon(
-                                    selected ? iconSel : iconOut,
-                                    size: 22,
-                                    color: selected
-                                        ? (preset.isLight
-                                            ? preset.primary
-                                            : Colors.white)
-                                        : (preset.isLight
-                                            ? Colors.black54
-                                            : Colors.white60),
-                                  ),
+                                Icon(
+                                  selected ? iconSel : iconOut,
+                                  size: 20,
+                                  color: selected
+                                      ? (preset.isLight ? preset.primary : Colors.white)
+                                      : (preset.isLight
+                                          ? Colors.black54
+                                          : Colors.white60),
                                 ),
                                 if (selected) ...[
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
                                       label,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: 11,
                                         fontWeight: FontWeight.w700,
                                         color: preset.isLight
                                             ? preset.primary
@@ -236,8 +151,108 @@ class _HomeShellState extends ConsumerState<HomeShell> {
                           ),
                         ),
                       );
-                    }),
-                  ),
+                    }
+
+                    final qSelected = _index == 2;
+                    final qFg = qSelected
+                        ? const Color(0xFF231504)
+                        : (preset.isLight
+                            ? const Color(0xFF7A5410)
+                            : const Color(0xFFF3D486));
+
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: Row(
+                            children: [
+                              buildSideTab(0),
+                              buildSideTab(1),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: 96,
+                          height: double.infinity,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => setState(() => _index = 2),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 240),
+                              curve: Curves.easeOutCubic,
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: qSelected
+                                      ? const [Color(0xFFF1CF7A), Color(0xFFC8922F)]
+                                      : [
+                                          const Color(0xFFE5BE67).withValues(
+                                            alpha: preset.isLight ? 0.28 : 0.22,
+                                          ),
+                                          const Color(0xFFB88326).withValues(
+                                            alpha: preset.isLight ? 0.22 : 0.16,
+                                          ),
+                                        ],
+                                ),
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(
+                                  color: const Color(0xFFE8C26A).withValues(
+                                    alpha: qSelected ? 0.95 : 0.65,
+                                  ),
+                                  width: qSelected ? 1.5 : 1.1,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFD9A641).withValues(
+                                      alpha: qSelected ? 0.42 : 0.18,
+                                    ),
+                                    blurRadius: qSelected ? 12 : 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      'الْقُرْآنُ الْكَرِيمُ',
+                                      maxLines: 1,
+                                      style: TextStyle(
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.1,
+                                        color: qFg,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Icon(
+                                    Icons.menu_book_rounded,
+                                    size: 18,
+                                    color: qFg,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              buildSideTab(3),
+                              buildSideTab(4),
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
                 ),
               ),
             ),
