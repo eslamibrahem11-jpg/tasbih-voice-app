@@ -102750,30 +102750,30 @@ i=c6?c3:c9.a
 if(i==null)i=15
 h=c6?c3:c9.a8U(p)
 if(h==null)h=c2.aif(p,i,d0.a,k,l)
-for(n=new A.cs(h,h.r,h.e),g=0;n.u();){m=n.d
-f=J.aY(m)
-e=k*(f.gI(m)-1)
-for(m=f.gad(m);m.u();)e+=l.$1(m.gO())
-g=Math.max(g,e)}if(g<=0)return new A.JM(B.xI,B.xB,B.xC)
+for(n=new A.cs(h,h.r,h.e),m=k*0.52,g=0;n.u();){f=n.d
+e=J.aY(f)
+d=m*(e.gI(f)-1)
+for(f=e.gad(f);f.u();)d+=l.$1(f.gO())
+g=Math.max(g,d)}if(g<=0)return new A.JM(B.xI,B.xB,B.xC)
 n=d0.a
 m=d0.b
-d=m/i
-f=Math.min(n*100/g,d*100/j)
-c=c2.a
-c.toString
+c=m/i
+f=Math.min(n*100/g,c*100/(j*0.78))
+e=c2.a
+e.toString
 b=Math.max(9,Math.min(f,34))
-a=c.c<=2
+a=e.c<=2
 a0=A.df(c3,c3,s,c3,c3,c3,c3,c3,c4,c3,c3,b,c3,c3,c3,c3,c3,!0,c3,c3,c3,c3,c5,c3,c3,c3)
-c=$.b19
-a1=A.df(c3,c3,c==null?c8.c:c,c3,c3,c3,c3,c3,c4,c3,c3,b,c3,c3,c3,c3,c3,!0,c3,c3,c3,c3,c5,c3,c3,c3)
+e=$.b19
+a1=A.df(c3,c3,e==null?c8.c:e,c3,c3,c3,c3,c3,c4,c3,c3,b,c3,c3,c3,c3,c3,!0,c3,c3,c3,c3,c5,c3,c3,c3)
 a2=c2.BV(A.cR(c3,c3,c3,c3,c3,c3,c3,c3,c3,a0,"\u0627")).b.a.c.gbE()
-if(a){d=Math.min(d,a2*1.9)
-a3=(m-d*i)/2}else a3=0
+if(a){c=Math.min(c,a2*1.9)
+a3=(m-c*i)/2}else a3=0
 a4=A.c([],t.OX)
 a5=A.c([],t.Yf)
 a6=A.c([],t.FH)
 a7=c2.BV(A.cR(c3,c3,c3,c3,c3,c3,c3,c3,c3,a0," ")).b.c*0.62
-for(m=(d-a2)/2,f=!c6,c=b*1.05,a8=d*0.08,a9=d*0.84,b0=a9*0.04,b1=b*0.9,b2=c8.c,b3=1;b3<=i;++b3){b4=a3+d*(b3-1)
+for(m=(c-a2)/2,f=!c6,e=b*1.05,a8=c*0.08,a9=c*0.84,b0=a9*0.04,b1=b*0.9,b2=c8.c,b3=1;b3<=i;++b3){b4=a3+c*(b3-1)
 b5=h.h(0,b3)
 if(b5==null){b6=c6?c3:c9.c.h(0,b3)
 if(b6 instanceof A.B1){b7=B.afL[B.i.e5(b6.a-1,0,113)]
@@ -102783,12 +102783,12 @@ b9=new A.nz(new A.ep("\u0633\u064f\u0648\u0631\u064e\u0629\u064f "+b7,c3,c3,B.ay
 b9.Fh(1/0)
 c0=b4+a8
 b7=b9.b
-a5.push(new A.a2z(c0,a9,b9,(n-b7.c)/2,c0+(a9-b7.a.c.gbE())/2+b0))}else if(b6 instanceof A.B5){b9=new A.nz(new A.ep("\u0628\u0650\u0633\u06e1\u0645\u0650 \u0671\u0644\u0644\u064e\u0651\u0647\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u06e1\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0650\u064a\u0645\u0650",c3,c3,B.ay,c3,c3,c3,c3,c3,c3,new A.x(!0,s,c3,"packages/mushaf_text/MushafHafs",c3,c5,c,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3)),B.az,B.a4,new A.hF(1),c3,c3,c3,c3,B.aE,c3,B.bG)
+a5.push(new A.a2z(c0,a9,b9,(n-b7.c)/2,c0+(a9-b7.a.c.gbE())/2+b0))}else if(b6 instanceof A.B5){b9=new A.nz(new A.ep("\u0628\u0650\u0633\u06e1\u0645\u0650 \u0671\u0644\u0644\u064e\u0651\u0647\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u06e1\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0650\u064a\u0645\u0650",c3,c3,B.ay,c3,c3,c3,c3,c3,c3,new A.x(!0,s,c3,"packages/mushaf_text/MushafHafs",c3,c5,e,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3,c3)),B.az,B.a4,new A.hF(1),c3,c3,c3,c3,B.aE,c3,B.bG)
 b9.Fh(1/0)
 b7=b9.b
-a6.push(new A.a2B(b9,(n-b7.c)/2,b4+(d-b7.a.c.gbE())/2))}continue}if(a)c1=B.py
+a6.push(new A.a2B(b9,(n-b7.c)/2,b4+(c-b7.a.c.gbE())/2))}continue}if(a)c1=B.py
 else c1=f&&c9.d.n(0,b3)?B.py:B.Ln
-a4.push(new A.a2A(b4,b4+d,b4+m,c2.aqG(c1,n,a1,a7,a0,o,b5)))}return new A.JM(a4,a5,a6)},
+a4.push(new A.a2A(b4,b4+c,b4+m,c2.aqG(c1,n,a1,a7,a0,o,b5)))}return new A.JM(a4,a5,a6)},
 aqG(a,b,c,a0,a1,a2,a3){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d=null
 if(a3.length===0)return B.acJ
 s=A.c([],t.vK)
