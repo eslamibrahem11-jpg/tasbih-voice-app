@@ -73,6 +73,38 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
     super.dispose();
   }
 
+  void _showDeleteCustomDhikrDialog(
+    BuildContext context,
+    TasbihController controller,
+    String id,
+    String title,
+  ) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف الذكر المخصص'),
+        content: Text('هل تريد حذف "$title" من قائمتك؟'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              controller.deleteCustomDhikr(id);
+              Navigator.pop(ctx);
+            },
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showResetDialog(BuildContext context, TasbihController controller, String currentTitle) {
     showDialog(
       context: context,
@@ -330,10 +362,19 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                     final preset = state.presets[index];
                     final selected = preset.id == state.activeDhikr.id;
                     final c = state.countsByDhikr[preset.id] ?? 0;
+                    final isCustom = preset.id.startsWith('custom_');
 
                     return InkWell(
                       borderRadius: BorderRadius.circular(14),
                       onTap: () => controller.selectDhikr(preset),
+                      onLongPress: isCustom
+                          ? () => _showDeleteCustomDhikrDialog(
+                                context,
+                                controller,
+                                preset.id,
+                                preset.title,
+                              )
+                          : null,
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 220),
                         padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -353,19 +394,41 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(
-                              preset.title,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: selected
-                                    ? (themePreset.isLight
-                                        ? Colors.black
-                                        : Colors.white)
-                                    : (themePreset.isLight
-                                        ? Colors.black87
-                                        : Colors.grey[300]),
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  preset.title,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: selected
+                                        ? (themePreset.isLight
+                                            ? Colors.black
+                                            : Colors.white)
+                                        : (themePreset.isLight
+                                            ? Colors.black87
+                                            : Colors.grey[300]),
+                                  ),
+                                ),
+                                if (isCustom) ...[
+                                  const SizedBox(width: 6),
+                                  GestureDetector(
+                                    onTap: () => _showDeleteCustomDhikrDialog(
+                                      context,
+                                      controller,
+                                      preset.id,
+                                      preset.title,
+                                    ),
+                                    child: Icon(
+                                      Icons.close_rounded,
+                                      size: 16,
+                                      color: Colors.redAccent
+                                          .withValues(alpha: 0.85),
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                             if (c > 0) ...[
                               const SizedBox(height: 3),

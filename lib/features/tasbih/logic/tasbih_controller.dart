@@ -266,6 +266,30 @@ class TasbihController extends StateNotifier<TasbihState>
     await prefs.setString('custom_dhikr_list', jsonEncode(customOnly));
   }
 
+
+  Future<void> deleteCustomDhikr(String id) async {
+    if (!id.startsWith('custom_')) return;
+    final updated = state.presets.where((p) => p.id != id).toList();
+    final updatedCounts = Map<String, int>.from(state.countsByDhikr)..remove(id);
+    final nextActive =
+        state.activeDhikr.id == id ? kDefaultDhikrPresets.first : state.activeDhikr;
+
+    state = state.copyWith(
+      presets: updated,
+      activeDhikr: nextActive,
+      countsByDhikr: updatedCounts,
+      justHitMilestone: false,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    final customOnly = updated
+        .where((p) => p.id.startsWith('custom_'))
+        .map((p) => {'id': p.id, 'title': p.title, 'target': p.defaultTarget})
+        .toList();
+    await prefs.setString('custom_dhikr_list', jsonEncode(customOnly));
+    await _saveLocalState(state.todayTotal, updatedCounts);
+  }
+
   void selectDhikr(DhikrPreset preset) {
     state = state.copyWith(
       activeDhikr: preset,
