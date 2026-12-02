@@ -45,7 +45,7 @@
   <style>
     html, body { width: 100%; height: 100%; background: #042516 !important; margin: 0; padding: 0; overflow: hidden; }
     #zad-loader {
-      position: fixed; inset: 0; z-index: 99999; overflow: hidden;
+      position: fixed; top: -60px; left: 0; right: 0; bottom: -60px; min-height: calc(100lvh + 120px); z-index: 99999; overflow: hidden;
       background: radial-gradient(circle at 50% 38%, #0C5C38 0%, #053A22 52%, #021E11 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.6s ease, visibility 0.6s ease;
@@ -53,11 +53,9 @@
     #zad-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     #zad-loader .z-pat {
       position: absolute; inset: 0;
-      background-image:
-        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 1px, transparent 1px),
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 18px),
-        repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 18px);
-      background-size: 24px 24px, 26px 26px, 26px 26px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.085' stroke-width='0.9'%3E%3Crect x='17' y='17' width='34' height='34'/%3E%3Crect x='17' y='17' width='34' height='34' transform='rotate(45 34 34)'/%3E%3Ccircle cx='34' cy='34' r='6' stroke-opacity='0.06'/%3E%3Crect x='-17' y='-17' width='34' height='34' transform='rotate(45 0 0)'/%3E%3Crect x='51' y='-17' width='34' height='34' transform='rotate(45 68 0)'/%3E%3Crect x='-17' y='51' width='34' height='34' transform='rotate(45 0 68)'/%3E%3Crect x='51' y='51' width='34' height='34' transform='rotate(45 68 68)'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 68px 68px;
+      background-repeat: repeat;
     }
     #zad-loader .z-aura {
       position: absolute; width: 280px; height: 280px; border-radius: 50%;
@@ -87,7 +85,7 @@
       box-shadow: 0 18px 46px rgba(0,0,0,0.48), 0 0 32px rgba(255,255,255,0.16);
     }
     #zad-loader .z-track {
-      position: absolute; bottom: 54px; width: 120px; height: 3px; border-radius: 99px;
+      position: absolute; bottom: calc(96px + env(safe-area-inset-bottom)); width: 120px; height: 3px; border-radius: 99px;
       background: rgba(255,255,255,0.15); overflow: hidden; z-index: 3;
     }
     #zad-loader .z-fill {
