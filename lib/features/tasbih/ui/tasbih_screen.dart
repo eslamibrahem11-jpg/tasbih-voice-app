@@ -1,3 +1,4 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,15 +180,16 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
             children: [
-              // Quranic Verse Top Banner
+              // Quranic Verse Top Banner (Amiri calligraphic font for crisp tashkeel)
               Text(
-                '﴿ وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ ﴾',
+                'وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: themePreset.accent,
-                      letterSpacing: 0.3,
-                    ),
+                style: GoogleFonts.amiri(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  height: 1.5,
+                  color: themePreset.accent,
+                ),
               ),
               const SizedBox(height: 6),
               // Clean Action & Daily Total Row
