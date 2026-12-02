@@ -180,15 +180,28 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
             children: [
-              // Quranic Verse Top Banner (Amiri calligraphic font for crisp tashkeel)
-              Text(
-                'وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.amiri(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  height: 1.5,
-                  color: themePreset.accent,
+              // Majestic Arabic Calligraphic Quranic Verse Top Banner
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.amiri(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w700,
+                      height: 1.45,
+                      color: themePreset.accent,
+                      shadows: [
+                        Shadow(
+                          color: themePreset.accent.withValues(alpha: 0.32),
+                          blurRadius: 16,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
