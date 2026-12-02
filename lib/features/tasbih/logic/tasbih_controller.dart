@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
+import '../../../core/services/background_voice_service.dart';
 import '../../../core/services/chime_service.dart';
 import '../../../core/services/haptic_service.dart';
 import '../../../core/services/notification_service.dart';
@@ -95,6 +96,7 @@ class TasbihController extends StateNotifier<TasbihState>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState appState) {
+    if (!kIsWeb) return; // Mobile keeps listening in background!
     if (appState == AppLifecycleState.paused ||
         appState == AppLifecycleState.inactive ||
         appState == AppLifecycleState.hidden) {
@@ -108,6 +110,7 @@ class TasbihController extends StateNotifier<TasbihState>
     _userWantsListening = false;
     _restartTimer?.cancel();
     _countedPerDhikrInUtterance.clear();
+    unawaited(BackgroundVoiceService.stop());
     try {
       await _speech.cancel();
     } catch (_) {}
@@ -320,6 +323,7 @@ class TasbihController extends StateNotifier<TasbihState>
     );
 
     await _saveLocalState(nextToday, updatedMap);
+    unawaited(BackgroundVoiceService.updateCount(nextToday));
     unawaited(_scoreboardRepo
         .recordTasbih(dhikrId: preset.id, delta: delta)
         .then((_) {
@@ -373,6 +377,7 @@ class TasbihController extends StateNotifier<TasbihState>
       isListening: true,
       statusMessage: 'جارٍ الاستماع لجميع الأذكار تلقائياً...',
     );
+    await BackgroundVoiceService.start(todayTotal: state.todayTotal);
     await _beginSession();
   }
 
@@ -447,6 +452,7 @@ class TasbihController extends StateNotifier<TasbihState>
     _userWantsListening = false;
     _restartTimer?.cancel();
     _countedPerDhikrInUtterance.clear();
+    unawaited(BackgroundVoiceService.stop());
     try {
       await _speech.cancel();
     } catch (_) {}

@@ -72,5 +72,9 @@
 	<string>يحتاج التطبيق للتعرف على الصوت لحساب الأذكار بدون لمس الشاشة.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>يحتاج التطبيق لموقعك لحساب مواقيت الصلاة واتجاه القبلة بدقة.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>
