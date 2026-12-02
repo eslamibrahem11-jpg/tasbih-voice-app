@@ -121,14 +121,22 @@
     <div class="z-track"><div class="z-fill"></div></div>
   </div>
   <script>
-    window.addEventListener('flutter-first-frame', function () {
+    function hideZadLoader() {
       var el = document.getElementById('zad-loader');
-      if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 550); }
-    });
-    setTimeout(function () {
-      var el = document.getElementById('zad-loader');
-      if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 650); }
-    }, 25000);
+      if (el && !el.classList.contains('hide')) {
+        el.classList.add('hide');
+        setTimeout(function () { if (el.parentNode) el.remove(); }, 500);
+      }
+    }
+    window.addEventListener('flutter-first-frame', hideZadLoader);
+    var _zCheck = setInterval(function () {
+      var c = document.querySelector('flutter-view canvas, flt-glass-pane canvas, canvas');
+      if (c && c.width > 0) {
+        clearInterval(_zCheck);
+        setTimeout(hideZadLoader, 250);
+      }
+    }, 150);
+    setTimeout(function () { clearInterval(_zCheck); hideZadLoader(); }, 10000);
   </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
