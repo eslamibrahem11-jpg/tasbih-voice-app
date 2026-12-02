@@ -138,21 +138,9 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
     final controller = ref.read(tasbihControllerProvider.notifier);
     final isSignedIn = SupabaseConfig.isConfigured &&
         Supabase.instance.client.auth.currentUser != null;
+    final themePreset = ref.watch(themeControllerProvider);
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: const Alignment(0, -0.05),
-          radius: 0.95,
-          colors: [
-            AppTheme.emeraldPrimary.withValues(
-              alpha: state.isListening ? 0.14 : 0.06,
-            ),
-            AppTheme.darkSurface,
-          ],
-        ),
-      ),
-      child: SafeArea(
+    return SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
@@ -173,7 +161,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                       Text(
                         'مجموع اليوم: ${state.todayTotal} تسبيحة',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppTheme.emeraldPrimary,
+                              color: themePreset.primary,
                               fontWeight: FontWeight.w600,
                             ),
                       ),
@@ -182,6 +170,14 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   Row(
                     children: [
                       IconButton(
+                        tooltip: 'تغيير المظهر 3D',
+                        onPressed: () => showThemePickerSheet(context, ref),
+                        icon: Icon(
+                          Icons.palette_rounded,
+                          color: themePreset.primary,
+                        ),
+                      ),
+                      IconButton(
                         tooltip: 'الاهتزاز المخصص',
                         onPressed: controller.toggleVibration,
                         icon: Icon(
@@ -189,7 +185,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                               ? Icons.vibration_rounded
                               : Icons.smartphone_rounded,
                           color: state.vibrationEnabled
-                              ? AppTheme.emeraldPrimary
+                              ? themePreset.primary
                               : Colors.grey,
                         ),
                       ),
@@ -201,7 +197,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                               ? Icons.notifications_active_rounded
                               : Icons.notifications_off_rounded,
                           color: state.notificationsEnabled
-                              ? AppTheme.goldAccent
+                              ? themePreset.accent
                               : Colors.grey,
                         ),
                       ),
@@ -220,7 +216,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                         icon: Icon(
                           Icons.account_circle_rounded,
                           color: isSignedIn
-                              ? AppTheme.emeraldPrimary
+                              ? themePreset.primary
                               : Colors.grey,
                         ),
                       ),
@@ -281,12 +277,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppTheme.emeraldPrimary.withValues(alpha: 0.22)
+                              ? themePreset.primary.withValues(alpha: 0.22)
                               : Theme.of(context).cardTheme.color,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: selected
-                                ? AppTheme.emeraldPrimary
+                                ? themePreset.primary
                                 : Colors.white.withValues(alpha: 0.08),
                           ),
                         ),
@@ -313,7 +309,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                 ),
                                 decoration: BoxDecoration(
                                   color: selected
-                                      ? AppTheme.emeraldPrimary
+                                      ? themePreset.primary
                                       : Colors.white.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -354,12 +350,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppTheme.goldAccent.withValues(alpha: 0.18)
+                              ? themePreset.accent.withValues(alpha: 0.18)
                               : Theme.of(context).cardTheme.color,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected
-                                ? AppTheme.goldAccent
+                                ? themePreset.accent
                                 : Colors.white.withValues(alpha: 0.08),
                           ),
                         ),
@@ -371,7 +367,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                 ? FontWeight.bold
                                 : FontWeight.w500,
                             color: isSelected
-                                ? AppTheme.goldAccent
+                                ? themePreset.accent
                                 : Colors.grey[300],
                           ),
                         ),
@@ -401,33 +397,39 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
+                              center: const Alignment(-0.35, -0.35),
+                              radius: 0.95,
                               colors: [
-                                const Color(0xFF17272D),
-                                Theme.of(context).cardTheme.color ??
-                                    const Color(0xFF101B20),
+                                themePreset.circleLight,
+                                themePreset.circleDark,
                               ],
                             ),
                             border: Border.all(
                               color: state.isListening
-                                  ? AppTheme.emeraldPrimary.withValues(alpha: 0.5)
-                                  : Colors.white.withValues(alpha: 0.08),
-                              width: 1.5,
+                                  ? themePreset.primary.withValues(alpha: 0.7)
+                                  : (themePreset.isLight
+                                      ? Colors.white
+                                      : Colors.white.withValues(alpha: 0.14)),
+                              width: 2,
                             ),
                             boxShadow: [
-                              if (state.isListening)
-                                BoxShadow(
-                                  color: AppTheme.emeraldPrimary
-                                      .withValues(alpha: 0.32),
-                                  blurRadius: 44,
-                                  spreadRadius: 6,
+                              BoxShadow(
+                                color: Colors.black.withValues(
+                                  alpha: themePreset.isLight ? 0.16 : 0.55,
                                 ),
-                              if (state.justHitMilestone)
-                                BoxShadow(
-                                  color:
-                                      AppTheme.goldAccent.withValues(alpha: 0.5),
-                                  blurRadius: 48,
-                                  spreadRadius: 8,
+                                blurRadius: 28,
+                                offset: const Offset(10, 16),
+                              ),
+                              BoxShadow(
+                                color: (themePreset.isLight
+                                        ? Colors.white
+                                        : themePreset.primary)
+                                    .withValues(
+                                  alpha: state.isListening ? 0.42 : 0.18,
                                 ),
+                                blurRadius: state.isListening ? 44 : 20,
+                                offset: const Offset(-6, -8),
+                              ),
                             ],
                           ),
                           child: Stack(
@@ -446,8 +448,8 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                       Colors.white.withValues(alpha: 0.07),
                                   valueColor: AlwaysStoppedAnimation<Color>(
                                     state.justHitMilestone
-                                        ? AppTheme.goldAccent
-                                        : AppTheme.emeraldPrimary,
+                                        ? themePreset.accent
+                                        : themePreset.primary,
                                   ),
                                 ),
                               ),
@@ -460,7 +462,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                         .textTheme
                                         .titleMedium
                                         ?.copyWith(
-                                          color: AppTheme.goldAccent,
+                                          color: themePreset.accent,
                                           fontWeight: FontWeight.w700,
                                         ),
                                   ),
@@ -525,14 +527,14 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                   decoration: BoxDecoration(
                                     gradient: const LinearGradient(
                                       colors: [
-                                        AppTheme.emeraldPrimary,
-                                        AppTheme.goldAccent,
+                                        themePreset.primary,
+                                        themePreset.accent,
                                       ],
                                     ),
                                     borderRadius: BorderRadius.circular(30),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppTheme.emeraldPrimary
+                                        color: themePreset.primary
                                             .withValues(alpha: 0.45),
                                         blurRadius: 16,
                                       ),
@@ -577,7 +579,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   style: FilledButton.styleFrom(
                     backgroundColor: state.isListening
                         ? Colors.redAccent
-                        : AppTheme.emeraldPrimary,
+                        : themePreset.primary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(20),
@@ -603,7 +605,6 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 }

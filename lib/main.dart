@@ -21,17 +21,16 @@ Future<void> main() async {
   runApp(const ProviderScope(child: TasbihVoiceApp()));
 }
 
-class TasbihVoiceApp extends StatelessWidget {
+class TasbihVoiceApp extends ConsumerWidget {
   const TasbihVoiceApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final preset = ref.watch(themeControllerProvider);
     return MaterialApp(
       title: 'المسبحة الصوتية',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      theme: AppTheme.buildTheme(preset),
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
