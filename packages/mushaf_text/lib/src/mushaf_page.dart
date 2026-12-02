@@ -330,7 +330,7 @@ class _MushafPageState extends State<MushafPage> {
 
     var widest = 0.0;
     for (final line in lines.values) {
-      var w = spaceRef * (line.length - 1);
+      var w = spaceRef * 0.52 * (line.length - 1);
       for (final t in line) {
         w += refWidth(t);
       }
@@ -339,7 +339,7 @@ class _MushafPageState extends State<MushafPage> {
     if (widest <= 0) return _PageDrawing(const [], const [], const []);
 
     final fromWidth = size.width * _referenceFontSize / widest;
-    final fromHeight = (size.height / totalLines) * _referenceFontSize / lineBoxRef;
+    final fromHeight = (size.height / totalLines) * _referenceFontSize / (lineBoxRef * 0.78);
     final fontSize = math.max(
       _minFontSize,
       math.min(math.min(fromWidth, fromHeight), widget.maxFontSize),
