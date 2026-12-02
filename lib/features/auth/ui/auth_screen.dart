@@ -123,7 +123,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         TextFormField(
                           controller: _nameCtrl,
                           decoration: const InputDecoration(
-                            labelText: 'الاسم الظاهر في لوحة المتصدرين',
+                            labelText: 'اسم المستخدم',
                             prefixIcon: Icon(Icons.person_outline_rounded),
                             border: OutlineInputBorder(),
                           ),
