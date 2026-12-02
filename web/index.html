@@ -81,5 +81,32 @@
       } catch (e) {}
     };
   </script>
+  <script>
+    window._qiblaHeading = -1;
+    window._attachCompassListeners = function() {
+      const handler = function(e) {
+        if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+          window._qiblaHeading = e.webkitCompassHeading;
+        } else if (typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+          window._qiblaHeading = (360 - e.alpha) % 360;
+        }
+      };
+      window.addEventListener('deviceorientationabsolute', handler, true);
+      window.addEventListener('deviceorientation', handler, true);
+    };
+    window.requestQiblaCompass = function() {
+      try {
+        if (typeof DeviceOrientationEvent !== 'undefined' &&
+            typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission().then(function(state) {
+            if (state === 'granted') window._attachCompassListeners();
+          }).catch(function(){});
+        } else {
+          window._attachCompassListeners();
+        }
+      } catch (e) {}
+    };
+    window.getQiblaHeading = function() { return window._qiblaHeading; };
+  </script>
 </body>
 </html>

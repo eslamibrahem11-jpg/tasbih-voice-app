@@ -1,35 +1,105 @@
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
+import '../data/world_countries.dart';
 import '../logic/prayer_service.dart';
 
-class PrayerScreen extends StatefulWidget {
+class PrayerScreen extends ConsumerWidget {
   const PrayerScreen({super.key});
 
-  @override
-  State<PrayerScreen> createState() => _PrayerScreenState();
-}
+  void _openCountryPicker(BuildContext context, WidgetRef ref) {
+    String query = '';
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final filtered = kWorldCountries.where((c) {
+            final q = query.trim().toLowerCase();
+            if (q.isEmpty) return true;
+            return c.nameAr.toLowerCase().contains(q) ||
+                c.nameEn.toLowerCase().contains(q);
+          }).toList();
 
-class _PrayerScreenState extends State<PrayerScreen> {
-  CalculationMethod _method = CalculationMethod.egyptian;
-  Future<PrayerTimesBundle>? _future;
-
-  @override
-  void initState() {
-    super.initState();
-    _future = PrayerService.loadTodayPrayers(method: _method);
+          return DraggableScrollableSheet(
+            initialChildSize: 0.78,
+            maxChildSize: 0.92,
+            minChildSize: 0.5,
+            expand: false,
+            builder: (_, scrollCtrl) => Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                children: [
+                  Text(
+                    'اختر الدولة لحساب المواقيت',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    decoration: InputDecoration(
+                      hintText: 'ابحث باسم الدولة (عربي أو إنجليزي)...',
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onChanged: (v) => setSheetState(() => query = v),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ListView.builder(
+                      controller: scrollCtrl,
+                      itemCount: filtered.length + 1,
+                      itemBuilder: (_, index) {
+                        if (index == 0) {
+                          return ListTile(
+                            leading: const Text('📍', style: TextStyle(fontSize: 22)),
+                            title: const Text(
+                              'استخدام موقعي الحالي (GPS)',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            onTap: () {
+                              ref
+                                  .read(selectedCountryProvider.notifier)
+                                  .selectCountry(null);
+                              Navigator.pop(ctx);
+                            },
+                          );
+                        }
+                        final c = filtered[index - 1];
+                        return ListTile(
+                          leading: Text(c.flag, style: const TextStyle(fontSize: 22)),
+                          title: Text(c.nameAr),
+                          subtitle: Text(
+                            c.nameEn,
+                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                          onTap: () {
+                            ref
+                                .read(selectedCountryProvider.notifier)
+                                .selectCountry(c);
+                            Navigator.pop(ctx);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
-  void _changeMethod(CalculationMethod method) {
-    setState(() {
-      _method = method;
-      _future = PrayerService.loadTodayPrayers(method: _method);
-    });
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedCountry = ref.watch(selectedCountryProvider);
     final formatter = DateFormat('hh:mm a', 'ar');
 
     return SafeArea(
@@ -47,48 +117,28 @@ class _PrayerScreenState extends State<PrayerScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                DropdownButton<CalculationMethod>(
-                  value: _method,
-                  underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(
-                      value: CalculationMethod.egyptian,
-                      child: Text('مصر'),
-                    ),
-                    DropdownMenuItem(
-                      value: CalculationMethod.umm_al_qura,
-                      child: Text('السعودية'),
-                    ),
-                    DropdownMenuItem(
-                      value: CalculationMethod.dubai,
-                      child: Text('الإمارات'),
-                    ),
-                    DropdownMenuItem(
-                      value: CalculationMethod.muslim_world_league,
-                      child: Text('عالمي'),
-                    ),
-                    DropdownMenuItem(
-                      value: CalculationMethod.north_america,
-                      child: Text('أمريكا الشمالية'),
-                    ),
-                  ],
-                  onChanged: (m) {
-                    if (m != null) _changeMethod(m);
-                  },
+                FilledButton.tonalIcon(
+                  onPressed: () => _openCountryPicker(context, ref),
+                  icon: const Icon(Icons.public_rounded, size: 18),
+                  label: Text(
+                    selectedCountry != null
+                        ? '${selectedCountry.flag} ${selectedCountry.nameAr.split(' ').first}'
+                        : '📍 موقعي',
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
             Expanded(
               child: FutureBuilder<PrayerTimesBundle>(
-                future: _future,
+                future: PrayerService.loadTodayPrayers(country: selectedCountry),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (!snapshot.hasData) {
                     return const Center(
-                      child: Text('تعذر تحديد الموقع لحساب المواقيت'),
+                      child: Text('تعذر حساب المواقيت'),
                     );
                   }
 
@@ -104,7 +154,6 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
                   return ListView(
                     children: [
-                      // Next Prayer Highlight Card
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
@@ -118,19 +167,22 @@ class _PrayerScreenState extends State<PrayerScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
-                              'الصلاة القادمة',
-                              style: TextStyle(color: Colors.white70, fontSize: 13),
+                            Text(
+                              bundle.locationLabel,
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                              ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  PrayerService.prayerArabicName(bundle.nextPrayer),
+                                  'القادمة: ${PrayerService.prayerArabicName(bundle.nextPrayer)}',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 28,
+                                    fontSize: 24,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -139,7 +191,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                                     formatter.format(bundle.nextPrayerTime!),
                                     style: const TextStyle(
                                       color: Colors.white,
-                                      fontSize: 22,
+                                      fontSize: 20,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -162,7 +214,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                         return Card(
                           margin: const EdgeInsets.only(bottom: 10),
                           color: isNext
-                              ? AppTheme.emeraldPrimary.withOpacity(0.14)
+                              ? AppTheme.emeraldPrimary.withValues(alpha: 0.14)
                               : null,
                           child: ListTile(
                             leading: Icon(

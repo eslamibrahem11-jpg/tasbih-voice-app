@@ -1,32 +1,29 @@
 import 'dart:async';
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_theme.dart';
+import '../data/world_countries.dart';
 import '../logic/prayer_service.dart';
 
-class NextPrayerBanner extends StatefulWidget {
+class NextPrayerBanner extends ConsumerStatefulWidget {
   const NextPrayerBanner({super.key});
 
   @override
-  State<NextPrayerBanner> createState() => _NextPrayerBannerState();
+  ConsumerState<NextPrayerBanner> createState() => _NextPrayerBannerState();
 }
 
-class _NextPrayerBannerState extends State<NextPrayerBanner> {
+class _NextPrayerBannerState extends ConsumerState<NextPrayerBanner> {
   String _prayerName = '...';
   DateTime? _targetTime;
   Duration _remaining = Duration.zero;
   Timer? _timer;
+  String? _loadedCountryCode;
 
-  @override
-  void initState() {
-    super.initState();
-    _loadNextPrayer();
-  }
-
-  Future<void> _loadNextPrayer() async {
+  Future<void> _loadNextPrayer(CountryPrayerPreset? country) async {
     try {
-      final bundle = await PrayerService.loadTodayPrayers();
+      final bundle = await PrayerService.loadTodayPrayers(country: country);
       DateTime? target = bundle.nextPrayerTime;
       Prayer next = bundle.nextPrayer;
 
@@ -34,8 +31,8 @@ class _NextPrayerBannerState extends State<NextPrayerBanner> {
         final tomorrow = DateComponents.from(
           DateTime.now().add(const Duration(days: 1)),
         );
-        final params = CalculationMethod.egyptian.getParameters()
-          ..madhab = Madhab.shafi;
+        final method = country?.method ?? CalculationMethod.egyptian;
+        final params = method.getParameters()..madhab = Madhab.shafi;
         final tomorrowTimes = PrayerTimes(bundle.coordinates, tomorrow, params);
         target = tomorrowTimes.fajr;
         next = Prayer.fajr;
@@ -53,7 +50,7 @@ class _NextPrayerBannerState extends State<NextPrayerBanner> {
         if (!mounted || _targetTime == null) return;
         final diff = _targetTime!.difference(DateTime.now());
         if (diff.isNegative) {
-          _loadNextPrayer();
+          _loadNextPrayer(ref.read(selectedCountryProvider));
         } else {
           setState(() => _remaining = diff);
         }
@@ -76,17 +73,24 @@ class _NextPrayerBannerState extends State<NextPrayerBanner> {
 
   @override
   Widget build(BuildContext context) {
+    final country = ref.watch(selectedCountryProvider);
+    final code = country?.code ?? 'GPS';
+    if (_loadedCountryCode != code) {
+      _loadedCountryCode = code;
+      Future.microtask(() => _loadNextPrayer(country));
+    }
+
     if (_targetTime == null) return const SizedBox.shrink();
     final timeStr = DateFormat('hh:mm a', 'ar').format(_targetTime!);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: AppTheme.emeraldPrimary.withValues(alpha: 0.12),
+        color: AppTheme.emeraldPrimary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppTheme.emeraldPrimary.withValues(alpha: 0.25),
+          color: AppTheme.emeraldPrimary.withValues(alpha: 0.22),
         ),
       ),
       child: Row(
@@ -96,7 +100,7 @@ class _NextPrayerBannerState extends State<NextPrayerBanner> {
             children: [
               const Icon(
                 Icons.mosque_rounded,
-                size: 18,
+                size: 17,
                 color: AppTheme.emeraldPrimary,
               ),
               const SizedBox(width: 8),
@@ -110,9 +114,9 @@ class _NextPrayerBannerState extends State<NextPrayerBanner> {
             ],
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(
-              color: AppTheme.goldAccent.withValues(alpha: 0.18),
+              color: AppTheme.goldAccent.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
