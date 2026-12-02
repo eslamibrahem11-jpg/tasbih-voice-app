@@ -330,7 +330,7 @@ class _MushafPageState extends State<MushafPage> {
 
     var widest = 0.0;
     for (final line in lines.values) {
-      var w = spaceRef * 0.52 * (line.length - 1);
+      var w = spaceRef * 0.35 * (line.length - 1);
       for (final t in line) {
         w += refWidth(t);
       }
@@ -339,7 +339,7 @@ class _MushafPageState extends State<MushafPage> {
     if (widest <= 0) return _PageDrawing(const [], const [], const []);
 
     final fromWidth = size.width * _referenceFontSize / widest;
-    final fromHeight = (size.height / totalLines) * _referenceFontSize / (lineBoxRef * 0.78);
+    final fromHeight = (size.height / totalLines) * _referenceFontSize / (lineBoxRef * 0.68);
     final fontSize = math.max(
       _minFontSize,
       math.min(math.min(fromWidth, fromHeight), widget.maxFontSize),
@@ -802,13 +802,25 @@ class _MushafPainter extends CustomPainter {
 
     // 4) the basmala
     for (final t in drawing.basmalas) {
-      t.painter.paint(canvas, Offset(t.left, t.top));
+      final _cy = (t.top) + t.painter.height / 2;
+        canvas.save();
+        canvas.translate(0, _cy);
+        canvas.scale(1.0, 1.10);
+        canvas.translate(0, -_cy);
+        t.painter.paint(canvas, Offset(t.left, t.top));
+        canvas.restore();
     }
 
     // 5) the words, each rosette drawn by the font as one glyph
     for (final line in drawing.verses) {
       for (final t in line.tokens) {
+        final _cy = (line.textTop) + t.painter.height / 2;
+        canvas.save();
+        canvas.translate(0, _cy);
+        canvas.scale(1.0, 1.10);
+        canvas.translate(0, -_cy);
         t.painter.paint(canvas, Offset(t.left, line.textTop));
+        canvas.restore();
       }
     }
   }
