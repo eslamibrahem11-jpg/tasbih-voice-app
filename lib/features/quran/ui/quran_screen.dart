@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:qcf_quran/qcf_quran.dart' as qcf;
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,19 +12,6 @@ const List<int> _kJuzStartPages = [
   201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
   402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
 ];
-
-// Seamless Dark Mode matrix: maps black ink (0) -> soft white (238), white bg (255) -> charcoal (20)
-const ColorFilter _kDarkMushafFilter = ColorFilter.matrix(<double>[
-  -0.855, 0, 0, 0, 238,
-  0, -0.855, 0, 0, 238,
-  0, 0, -0.855, 0, 238,
-  0, 0, 0, 1, 0,
-]);
-
-String _mushafPageUrl(int pageNum) {
-  final padded = pageNum.clamp(1, 604).toString().padLeft(3, '0');
-  return 'https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/$padded.png';
-}
 
 String _toArabicDigits(int number) {
   const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
@@ -462,6 +450,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
   int? _bookmarkedPage;
   bool _darkMushaf = true;
   bool _showChrome = false;
+  String _bannerTheme = 'gold';
   Offset? _pointerDownPos;
   DateTime? _pointerDownTime;
 
@@ -473,28 +462,54 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     _loadPrefs();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _precacheNeighbors(_currentPage);
-  }
-
-  void _precacheNeighbors(int page) {
-    for (final p in [page - 1, page + 1, page + 2]) {
-      if (p >= 1 && p <= quran.totalPagesCount) {
-        precacheImage(NetworkImage(_mushafPageUrl(p)), context);
-      }
-    }
-  }
-
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     if (mounted) {
       setState(() {
         _bookmarkedPage = prefs.getInt('quran_bookmark_page');
         _darkMushaf = prefs.getBool('quran_dark_mode') ?? true;
+        _bannerTheme = prefs.getString('quran_banner_theme') ?? 'gold';
       });
     }
+  }
+
+  Color _rosetteAccent(String themeKey, bool isDark) {
+    switch (themeKey) {
+      case 'brown':
+        return isDark ? const Color(0xFFC9827B) : const Color(0xFF6E2B26);
+      case 'green':
+        return isDark ? const Color(0xFF5EC48F) : const Color(0xFF1E7A4B);
+      default:
+        return isDark ? const Color(0xFFD9B372) : const Color(0xFFB08446);
+    }
+  }
+
+  String _bannerAsset(String themeKey) {
+    switch (themeKey) {
+      case 'brown':
+        return 'assets/quran/banner_brown.png';
+      case 'green':
+        return 'assets/quran/banner_green.png';
+      default:
+        return 'assets/quran/banner_gold.png';
+    }
+  }
+
+  Color _bannerTextColor(String themeKey) {
+    switch (themeKey) {
+      case 'brown':
+        return const Color(0xFF3A1514);
+      case 'green':
+        return const Color(0xFF0F3A24);
+      default:
+        return const Color(0xFF3B2812);
+    }
+  }
+
+  Future<void> _selectBannerTheme(String themeKey) async {
+    setState(() => _bannerTheme = themeKey);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quran_banner_theme', themeKey);
   }
 
   Future<void> _toggleDarkMode() async {
@@ -515,6 +530,88 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     }
   }
 
+  Widget _buildOrnateBanner(int surahNumber) {
+    final code = surahNumber.toString().padLeft(3, '0');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: AspectRatio(
+        aspectRatio: 8.33,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Transform.scale(
+                scale: 1.03,
+                child: Image.asset(
+                  _bannerAsset(_bannerTheme),
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.high,
+                ),
+              ),
+              Center(
+                child: FractionallySizedBox(
+                  widthFactor: 0.40,
+                  heightFactor: 0.66,
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    child: RichText(
+                      textDirection: TextDirection.rtl,
+                      text: TextSpan(
+                        style: TextStyle(
+                          fontFamily: 'SurahNames',
+                          fontSize: 28,
+                          height: 1.0,
+                          fontFeatures: const [
+                            ui.FontFeature.enable('liga'),
+                            ui.FontFeature.enable('calt'),
+                          ],
+                          color: _bannerTextColor(_bannerTheme),
+                        ),
+                        children: [
+                          const TextSpan(text: 'surah'),
+                          const TextSpan(text: '\u200F'),
+                          TextSpan(text: code),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThemeDot(String key, Color color, String tooltip) {
+    final selected = _bannerTheme == key;
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: () => _selectBannerTheme(key),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: selected ? 24 : 20,
+          height: selected ? 24 : 20,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? Colors.white : Colors.white.withValues(alpha: 0.35),
+              width: selected ? 2.5 : 1.2,
+            ),
+            boxShadow: selected
+                ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -524,6 +621,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final bgColor = _darkMushaf ? const Color(0xFF141414) : const Color(0xFFFDFBF7);
+    final inkColor = _darkMushaf ? const Color(0xFFEFEFEF) : const Color(0xFF111111);
     final barBg = _darkMushaf
         ? const Color(0xFF1E1E1E).withValues(alpha: 0.92)
         : const Color(0xFFF5EFE3).withValues(alpha: 0.94);
@@ -531,9 +629,18 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     final metaColor = _darkMushaf
         ? const Color(0xFF9E9E9E)
         : const Color(0xFF8A7559);
-    const accentColor = Color(0xFFD5B176);
+    final accentColor = _rosetteAccent(_bannerTheme, _darkMushaf);
     final isBookmarked = _bookmarkedPage == _currentPage;
     final currentJuz = _juzForPage(_currentPage);
+
+    final qcfTheme = qcf.QcfThemeData(
+      pageBackgroundColor: bgColor,
+      verseTextColor: inkColor,
+      basmalaColor: inkColor,
+      verseNumberColor: accentColor,
+      headerTextColor: _bannerTextColor(_bannerTheme),
+      customHeaderBuilder: _buildOrnateBanner,
+    );
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -562,11 +669,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: quran.totalPagesCount,
-                  onPageChanged: (i) {
-                    final next = i + 1;
-                    setState(() => _currentPage = next);
-                    _precacheNeighbors(next);
-                  },
+                  onPageChanged: (i) => setState(() => _currentPage = i + 1),
                   itemBuilder: (context, index) {
                     final pageNum = index + 1;
                     final pageData = quran.getPageData(pageNum);
@@ -577,113 +680,95 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                         .join(' و');
                     final hizbText = _hizbLabelForPage(pageNum);
 
-                    Widget pageImage = Image.network(
-                      _mushafPageUrl(pageNum),
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      color: _darkMushaf ? null : const Color(0xFFFDFBF7),
-                      colorBlendMode: _darkMushaf ? null : BlendMode.multiply,
-                      loadingBuilder: (ctx, child, progress) {
-                        if (progress == null) return child;
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final maxPageWidth = math.min(
+                          constraints.maxWidth,
+                          constraints.maxHeight * 0.72,
+                        );
                         return Center(
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: accentColor,
+                          child: SizedBox(
+                            width: maxPageWidth,
+                            height: constraints.maxHeight,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                              child: Column(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          _juzLabel(juz),
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: metaColor,
+                                          ),
+                                        ),
+                                        Text(
+                                          surahNames,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: metaColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Center(
+                                      child: qcf.QcfPage(
+                                        pageNumber: pageNum,
+                                        theme: qcfTheme,
+                                      ),
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.fromLTRB(6, 2, 6, 2),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          hizbText,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: metaColor,
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(14),
+                                            border: Border.all(
+                                              color: accentColor.withValues(alpha: 0.55),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            _toArabicDigits(pageNum),
+                                            style: GoogleFonts.amiri(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              color: metaColor,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 48),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         );
                       },
-                      errorBuilder: (ctx, _, __) => Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.wifi_off_rounded, color: metaColor, size: 36),
-                            const SizedBox(height: 8),
-                            Text(
-                              'تعذر تحميل الصفحة — تحقق من الاتصال',
-                              style: GoogleFonts.cairo(color: metaColor, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-
-                    if (_darkMushaf) {
-                      pageImage = ColorFiltered(
-                        colorFilter: _kDarkMushafFilter,
-                        child: pageImage,
-                      );
-                    }
-
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                      child: Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _juzLabel(juz),
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: metaColor,
-                                  ),
-                                ),
-                                Text(
-                                  surahNames,
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
-                                    color: metaColor,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(
-                            child: Center(child: pageImage),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(10, 2, 10, 2),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  hizbText,
-                                  style: GoogleFonts.cairo(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: metaColor,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 14,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: accentColor.withValues(alpha: 0.55),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    _toArabicDigits(pageNum),
-                                    style: GoogleFonts.amiri(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                      color: metaColor,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 48),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
                     );
                   },
                 ),
@@ -704,7 +789,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              top: _showChrome ? 0 : -120,
+              top: _showChrome ? 0 : -140,
               left: 0,
               right: 0,
               child: ClipRect(
@@ -718,53 +803,75 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                       8,
                       8,
                     ),
-                    child: Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          icon: Icon(Icons.arrow_back, color: iconColor),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _juzLabel(currentJuz),
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: iconColor,
-                                ),
+                        Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(Icons.arrow_back, color: iconColor),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _juzLabel(currentJuz),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: iconColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    _hizbLabelForPage(_currentPage),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11,
+                                      color: metaColor,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                _hizbLabelForPage(_currentPage),
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: metaColor,
-                                ),
+                            ),
+                            IconButton(
+                              tooltip: 'المظهر الفاتح / الداكن',
+                              icon: Icon(
+                                _darkMushaf
+                                    ? Icons.light_mode_outlined
+                                    : Icons.dark_mode_outlined,
+                                color: iconColor,
                               ),
-                            ],
-                          ),
+                              onPressed: _toggleDarkMode,
+                            ),
+                            IconButton(
+                              tooltip: 'حفظ علامة',
+                              icon: Icon(
+                                isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                                color: isBookmarked ? const Color(0xFFD9383A) : iconColor,
+                              ),
+                              onPressed: _toggleBookmark,
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          tooltip: 'المظهر الفاتح / الداكن',
-                          icon: Icon(
-                            _darkMushaf
-                                ? Icons.light_mode_outlined
-                                : Icons.dark_mode_outlined,
-                            color: iconColor,
-                          ),
-                          onPressed: _toggleDarkMode,
-                        ),
-                        IconButton(
-                          tooltip: 'حفظ علامة',
-                          icon: Icon(
-                            isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                            color: isBookmarked ? const Color(0xFFD9383A) : iconColor,
-                          ),
-                          onPressed: _toggleBookmark,
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'لون الزخرفة:',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: metaColor,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildThemeDot('gold', const Color(0xFFD5B176), 'ذهبي'),
+                            _buildThemeDot('brown', const Color(0xFF6B2A26), 'بني'),
+                            _buildThemeDot('green', const Color(0xFF1F8A55), 'أخضر'),
+                          ],
                         ),
                       ],
                     ),

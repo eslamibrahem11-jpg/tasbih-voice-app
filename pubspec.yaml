@@ -28,6 +28,7 @@ dependencies:
   quran: ^1.4.1
   mushaf_text:
     path: packages/mushaf_text
+  qcf_quran: ^0.0.5
 
 dev_dependencies:
   flutter_test:
