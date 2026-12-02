@@ -1,3 +1,4 @@
+import '../../scoreboard/ui/scoreboard_screen.dart';
 import '../../auth/logic/auth_service.dart';
 import '../../../core/l10n/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -255,46 +256,117 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   Row(
                     children: [
                       IconButton(
-                        tooltip: S.tr(lang, 'language_label'),
-                        onPressed: () => showLanguagePickerSheet(context, ref),
-                        icon: Icon(
-                          Icons.language_rounded,
-                          color: themePreset.accent,
+                  tooltip: 'المتصدرون',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => Scaffold(
+                        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                        appBar: AppBar(
+                          backgroundColor: Colors.transparent,
+                          elevation: 0,
+                          title: const Text('المتصدرون'),
+                        ),
+                        body: const SafeArea(
+                          top: false,
+                          child: ScoreboardScreen(),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'تغيير المظهر',
-                        onPressed: () => showThemePickerSheet(context, ref),
-                        icon: Icon(
-                          Icons.palette_rounded,
-                          color: themePreset.primary,
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.emoji_events_rounded,
+                    color: themePreset.accent,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'الإعدادات',
+                  onPressed: () {
+                    bool vib = state.vibrationEnabled;
+                    bool notif = state.notificationsEnabled;
+                    showModalBottomSheet(
+                      context: context,
+                      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                      ),
+                      builder: (sheetCtx) => StatefulBuilder(
+                        builder: (ctx, setSheetState) => SafeArea(
+                          child: Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 40,
+                                    height: 4,
+                                    margin: const EdgeInsets.only(bottom: 14),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.withValues(alpha: 0.4),
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                  const Text(
+                                    'الإعدادات',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  SwitchListTile(
+                                    secondary: Icon(Icons.vibration_rounded, color: themePreset.primary),
+                                    title: const Text('الاهتزاز'),
+                                    value: vib,
+                                    activeTrackColor: themePreset.primary,
+                                    onChanged: (_) {
+                                      controller.toggleVibration();
+                                      setSheetState(() => vib = !vib);
+                                    },
+                                  ),
+                                  SwitchListTile(
+                                    secondary: Icon(Icons.notifications_active_rounded, color: themePreset.accent),
+                                    title: const Text('التنبيهات والصوت'),
+                                    value: notif,
+                                    activeTrackColor: themePreset.primary,
+                                    onChanged: (_) {
+                                      controller.toggleNotifications();
+                                      setSheetState(() => notif = !notif);
+                                    },
+                                  ),
+                                  ListTile(
+                                    leading: Icon(Icons.palette_rounded, color: themePreset.primary),
+                                    title: const Text('المظهر والألوان'),
+                                    trailing: const Icon(Icons.chevron_left_rounded),
+                                    onTap: () {
+                                      Navigator.of(sheetCtx).pop();
+                                      showThemePickerSheet(context, ref);
+                                    },
+                                  ),
+                                  ListTile(
+                                    leading: Icon(Icons.language_rounded, color: themePreset.accent),
+                                    title: const Text('اللغة'),
+                                    trailing: const Icon(Icons.chevron_left_rounded),
+                                    onTap: () {
+                                      Navigator.of(sheetCtx).pop();
+                                      showLanguagePickerSheet(context, ref);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'الاهتزاز المخصص',
-                        onPressed: controller.toggleVibration,
-                        icon: Icon(
-                          state.vibrationEnabled
-                              ? Icons.vibration_rounded
-                              : Icons.smartphone_rounded,
-                          color: state.vibrationEnabled
-                              ? themePreset.primary
-                              : Colors.grey,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'صوت وإشعار إتمام الهدف',
-                        onPressed: controller.toggleNotifications,
-                        icon: Icon(
-                          state.notificationsEnabled
-                              ? Icons.notifications_active_rounded
-                              : Icons.notifications_off_rounded,
-                          color: state.notificationsEnabled
-                              ? themePreset.accent
-                              : Colors.grey,
-                        ),
-                      ),
-                      IconButton(
+                    );
+                  },
+                  icon: Icon(
+                    Icons.settings_rounded,
+                    color: themePreset.primary,
+                  ),
+                ),
+                IconButton(
                         tooltip: 'تصفير العدّاد',
                         onPressed: () => _showResetDialog(context, controller, state.activeDhikr.title),
                         icon: const Icon(Icons.refresh_rounded),
