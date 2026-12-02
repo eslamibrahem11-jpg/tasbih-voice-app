@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme/app_theme.dart';
 import '../logic/auth_service.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+  final VoidCallback? onSuccess;
+  final VoidCallback? onSkipGuest;
+
+  const AuthScreen({
+    super.key,
+    this.onSuccess,
+    this.onSkipGuest,
+  });
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
@@ -15,7 +23,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
-  bool _isLogin = true;
+  bool _isLogin = false; // Default to Sign Up for new users
   bool _loading = false;
   String? _error;
 
@@ -50,126 +58,168 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     });
 
     if (err == null) {
-      Navigator.of(context).pop(true);
+      if (widget.onSuccess != null) {
+        widget.onSuccess!();
+      } else {
+        Navigator.of(context).pop(true);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    final preset = ref.watch(themeControllerProvider);
+    final isGate = widget.onSuccess != null;
+
+    return ThreeDBackground(
+      preset: preset,
+      child: Scaffold(
         backgroundColor: Colors.transparent,
-        title: Text(_isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد'),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(
-                  Icons.mosque_rounded,
-                  size: 64,
-                  color: AppTheme.emeraldPrimary,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'تنافس مع أصدقائك في الذكر اليومي',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
+        appBar: isGate
+            ? null
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                title: Text(_isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد'),
+              ),
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        Icons.mosque_rounded,
+                        size: 64,
+                        color: preset.primary,
                       ),
-                ),
-                const SizedBox(height: 24),
-                if (!_isLogin) ...[
-                  TextFormField(
-                    controller: _nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'الاسم الظاهر في لوحة المتصدرين',
-                      prefixIcon: Icon(Icons.person_outline_rounded),
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) => (v == null || v.trim().length < 2)
-                        ? 'أدخل اسمك (حرفين على الأقل)'
-                        : null,
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                TextFormField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'البريد الإلكتروني',
-                    prefixIcon: Icon(Icons.email_outlined),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) => (v == null || !v.contains('@'))
-                      ? 'أدخل بريداً إلكترونياً صحيحاً'
-                      : null,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _passCtrl,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'كلمة المرور',
-                    prefixIcon: Icon(Icons.lock_outline_rounded),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) => (v == null || v.length < 6)
-                      ? 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل'
-                      : null,
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 14),
-                  Text(
-                    _error!,
-                    style: const TextStyle(color: Colors.redAccent),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-                const SizedBox(height: 20),
-                SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.emeraldPrimary,
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : Text(
-                            _isLogin ? 'دخول' : 'إنشاء الحساب',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                      const SizedBox(height: 10),
+                      Text(
+                        'وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.amiri(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: preset.accent,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _isLogin
+                            ? 'سجّل الدخول لحفظ تسبيحك ومنافسة أصدقائك'
+                            : 'أنشئ حسابك في «زاد» لحفظ ذكرك اليومي والتنافس مع الأصدقاء',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: Colors.grey),
+                      ),
+                      const SizedBox(height: 24),
+                      if (!_isLogin) ...[
+                        TextFormField(
+                          controller: _nameCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'الاسم الظاهر في لوحة المتصدرين',
+                            prefixIcon: Icon(Icons.person_outline_rounded),
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (v) => (v == null || v.trim().length < 2)
+                              ? 'أدخل اسمك (حرفين على الأقل)'
+                              : null,
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      TextFormField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'البريد الإلكتروني',
+                          prefixIcon: Icon(Icons.email_outlined),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) => (v == null || !v.contains('@'))
+                            ? 'أدخل بريداً إلكترونياً صحيحاً'
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _passCtrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'كلمة المرور',
+                          prefixIcon: Icon(Icons.lock_outline_rounded),
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (v) => (v == null || v.length < 6)
+                            ? 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل'
+                            : null,
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Text(
+                          _error!,
+                          style: const TextStyle(color: Colors.redAccent),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        height: 54,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: preset.primary,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
+                          onPressed: _loading ? null : _submit,
+                          child: _loading
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white,
+                                )
+                              : Text(
+                                  _isLogin ? 'تسجيل الدخول' : 'إنشاء الحساب',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _isLogin = !_isLogin;
+                          _error = null;
+                        }),
+                        child: Text(
+                          _isLogin
+                              ? 'ليس لديك حساب؟ أنشئ حساباً جديداً'
+                              : 'لديك حساب بالفعل؟ سجّل الدخول',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          if (widget.onSkipGuest != null) {
+                            widget.onSkipGuest!();
+                          } else {
+                            Navigator.of(context).pop(false);
+                          }
+                        },
+                        child: const Text(
+                          'المتابعة كضيف لاحقاً',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _isLogin = !_isLogin;
-                    _error = null;
-                  }),
-                  child: Text(
-                    _isLogin
-                        ? 'ليس لديك حساب؟ أنشئ حساباً جديداً'
-                        : 'لديك حساب بالفعل؟ سجّل الدخول',
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text(
-                    'المتابعة كضيف بدون حساب',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

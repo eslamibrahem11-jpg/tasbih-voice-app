@@ -1,11 +1,12 @@
-import 'core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/config/supabase_config.dart';
+import 'core/l10n/app_strings.dart';
 import 'core/services/notification_service.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/ui/auth_screen.dart';
 import 'ui/home_shell.dart';
 
 Future<void> main() async {
@@ -40,7 +41,33 @@ class TasbihVoiceApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const HomeShell(),
+      home: const _AuthGate(),
+    );
+  }
+}
+
+class _AuthGate extends StatefulWidget {
+  const _AuthGate();
+
+  @override
+  State<_AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<_AuthGate> {
+  bool _skippedAsGuest = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSignedIn = SupabaseConfig.isConfigured &&
+        Supabase.instance.client.auth.currentUser != null;
+
+    if (isSignedIn || _skippedAsGuest || !SupabaseConfig.isConfigured) {
+      return const HomeShell();
+    }
+
+    return AuthScreen(
+      onSuccess: () => setState(() {}),
+      onSkipGuest: () => setState(() => _skippedAsGuest = true),
     );
   }
 }
