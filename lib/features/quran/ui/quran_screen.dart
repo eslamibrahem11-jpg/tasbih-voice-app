@@ -638,7 +638,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                       builder: (context, constraints) {
                         final maxPageWidth = math.min(
                           constraints.maxWidth,
-                          constraints.maxHeight * 0.72,
+                          constraints.maxHeight * 0.78,
                         );
                         return Center(
                           child: SizedBox(
@@ -646,8 +646,8 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                             height: constraints.maxHeight,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                                horizontal: 2,
+                                vertical: 2,
                               ),
                               child: Column(
                                 children: [
