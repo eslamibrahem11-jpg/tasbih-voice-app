@@ -525,7 +525,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                     vertical: 10,
                                   ),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
+                                    gradient: LinearGradient(
                                       colors: [
                                         themePreset.primary,
                                         themePreset.accent,
