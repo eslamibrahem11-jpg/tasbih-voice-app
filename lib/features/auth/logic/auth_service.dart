@@ -89,7 +89,7 @@ class AuthService {
     required String displayName,
   }) async {
     if (!SupabaseConfig.isConfigured) {
-      return 'أضف مفاتيح Supabase في supabase_config.dart الأول لتفعيل الحسابات.';
+      return 'يرجى إعداد مفاتيح Supabase أولاً لتفعيل الحسابات.';
     }
     try {
       final client = Supabase.instance.client;
@@ -112,7 +112,7 @@ class AuthService {
     } on AuthException catch (e) {
       return e.message;
     } catch (e) {
-      return 'حصل خطأ أثناء إنشاء الحساب: $e';
+      return 'حدث خطأ أثناء إنشاء الحساب: $e';
     }
   }
 
@@ -121,7 +121,7 @@ class AuthService {
     required String password,
   }) async {
     if (!SupabaseConfig.isConfigured) {
-      return 'أضف مفاتيح Supabase في supabase_config.dart الأول لتفعيل الحسابات.';
+      return 'يرجى إعداد مفاتيح Supabase أولاً لتفعيل الحسابات.';
     }
     try {
       final res = await Supabase.instance.client.auth.signInWithPassword(
@@ -135,7 +135,7 @@ class AuthService {
     } on AuthException catch (e) {
       return e.message;
     } catch (e) {
-      return 'حصل خطأ أثناء تسجيل الدخول: $e';
+      return 'حدث خطأ أثناء تسجيل الدخول: $e';
     }
   }
 

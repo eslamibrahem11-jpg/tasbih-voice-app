@@ -115,7 +115,7 @@ class TasbihController extends StateNotifier<TasbihState>
     _speechReady = false;
     state = state.copyWith(
       isListening: false,
-      statusMessage: 'تم إيقاف المايك مؤقتاً — اضغط ابدأ للمتابعة',
+      statusMessage: 'تم إيقاف الميكروفون مؤقتاً — اضغط ابدأ للمتابعة',
     );
   }
 
@@ -135,7 +135,7 @@ class TasbihController extends StateNotifier<TasbihState>
       state = state.copyWith(
         isListening: false,
         statusMessage:
-            'توقّف المايك ($msg) — تأكد من تفعيل الإملاء (Dictation) واضغط ابدأ.',
+            'توقّف الميكروفون ($msg) — يرجى التأكد من تفعيل الإملاء الصوتي ثم المحاولة مجدداً.',
       );
     } else if (_userWantsListening && !kIsWeb) {
       _scheduleRestart();
@@ -362,7 +362,7 @@ class TasbihController extends StateNotifier<TasbihState>
     if (!_speechReady) {
       state = state.copyWith(
         isListening: false,
-        statusMessage: 'تأكد من تفعيل صلاحية المايكروفون والتعرف على الصوت',
+        statusMessage: 'يرجى تفعيل إذن الميكروفون والتعرف على الصوت',
       );
       return;
     }
@@ -371,7 +371,7 @@ class TasbihController extends StateNotifier<TasbihState>
     _countedPerDhikrInUtterance.clear();
     state = state.copyWith(
       isListening: true,
-      statusMessage: 'جاري الاستماع لكل الأذكار تلقائياً... سبّح بصوتك',
+      statusMessage: 'جارٍ الاستماع لجميع الأذكار تلقائياً...',
     );
     await _beginSession();
   }

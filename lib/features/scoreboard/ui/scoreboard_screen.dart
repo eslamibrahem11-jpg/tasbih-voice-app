@@ -26,7 +26,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('إضافة صديق بالكود'),
+          title: const Text('إضافة صديق برمز الدعوة'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -34,7 +34,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                 controller: codeController,
                 textCapitalization: TextCapitalization.characters,
                 decoration: const InputDecoration(
-                  hintText: 'اكتب كود الدعوة (مثلاً: TSB-4821)',
+                  hintText: 'أدخل رمز الدعوة (مثال: TSB-4821)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -133,7 +133,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                     FilledButton.tonalIcon(
                       onPressed: _showAddFriendDialog,
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
-                      label: const Text('أضف صديق'),
+                      label: const Text('إضافة صديق'),
                     ),
                   ],
                 ),
@@ -182,7 +182,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                   ButtonSegment(
                     value: true,
                     icon: Icon(Icons.group_rounded, size: 18),
-                    label: Text('أصحابي فقط'),
+                    label: Text('الأصدقاء فقط'),
                   ),
                   ButtonSegment(
                     value: false,

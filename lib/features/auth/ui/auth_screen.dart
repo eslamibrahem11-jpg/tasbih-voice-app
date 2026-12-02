@@ -76,7 +76,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'نافس أصحابك في الذكر اليومي',
+                  'تنافس مع أصدقائك في الذكر اليومي',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
@@ -92,7 +92,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       border: OutlineInputBorder(),
                     ),
                     validator: (v) => (v == null || v.trim().length < 2)
-                        ? 'اكتب اسمك (حرفين على الأقل)'
+                        ? 'أدخل اسمك (حرفين على الأقل)'
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -106,7 +106,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     border: OutlineInputBorder(),
                   ),
                   validator: (v) => (v == null || !v.contains('@'))
-                      ? 'اكتب بريد إلكتروني صحيح'
+                      ? 'أدخل بريداً إلكترونياً صحيحاً'
                       : null,
                 ),
                 const SizedBox(height: 14),
@@ -119,7 +119,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     border: OutlineInputBorder(),
                   ),
                   validator: (v) => (v == null || v.length < 6)
-                      ? 'كلمة المرور لازم تكون 6 حروف على الأقل'
+                      ? 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل'
                       : null,
                 ),
                 if (_error != null) ...[
@@ -158,8 +158,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   }),
                   child: Text(
                     _isLogin
-                        ? 'معندكش حساب؟ اعمل حساب جديد'
-                        : 'عندك حساب بالفعل؟ سجل دخول',
+                        ? 'ليس لديك حساب؟ أنشئ حساباً جديداً'
+                        : 'لديك حساب بالفعل؟ سجّل الدخول',
                   ),
                 ),
                 TextButton(

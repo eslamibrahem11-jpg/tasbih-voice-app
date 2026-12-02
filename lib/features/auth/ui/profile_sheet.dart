@@ -71,7 +71,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'سجل دخول عشان تحفظ تسبيحك وتستقبل طلبات الصداقة وتنافس أصحابك.',
+                    'سجّل دخولك لحفظ تسبيحك واستقبال طلبات الصداقة ومنافسة أصدقائك.',
                   ),
                   const SizedBox(height: 20),
                   FilledButton.icon(
@@ -150,7 +150,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'كود الدعوة الخاص بك',
+                            'رمز الدعوة الخاص بك',
                             style: TextStyle(fontSize: 12, color: Colors.grey),
                           ),
                           Text(
@@ -164,13 +164,13 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                         ],
                       ),
                       IconButton(
-                        tooltip: 'نسخ الكود',
+                        tooltip: 'نسخ الرمز',
                         onPressed: () {
                           Clipboard.setData(
                             ClipboardData(text: profile.inviteCode),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('تم نسخ كود الدعوة')),
+                            const SnackBar(content: Text('تم نسخ رمز الدعوة')),
                           );
                         },
                         icon: const Icon(Icons.copy_rounded),
@@ -265,7 +265,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('الوضع الخفي في الترتيب'),
-                  subtitle: const Text('يظهر اسمك كـ "مُسبّح خفي" عند الآخرين'),
+                  subtitle: const Text('يظهر اسمك بصيغة "مُسبّح خفي" لدى الآخرين'),
                   value: profile.isAnonymous,
                   onChanged: (val) async {
                     await auth.setAnonymousMode(val);

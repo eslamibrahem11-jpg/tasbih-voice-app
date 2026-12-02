@@ -156,7 +156,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
           Text(
             isAligned
                 ? 'أنت الآن في اتجاه القبلة تماماً ✨'
-                : 'لف الجهاز ${signedDiff > 0 ? "يميناً" : "يساراً"} بمقدار ${signedDiff.abs().toStringAsFixed(0)}°',
+                : 'أدِر الجهاز ${signedDiff > 0 ? "يميناً" : "يساراً"} بمقدار ${signedDiff.abs().toStringAsFixed(0)}°',
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: isAligned ? AppTheme.emeraldPrimary : Colors.white,
                   fontWeight: FontWeight.bold,
@@ -181,7 +181,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
               icon: const Icon(Icons.explore_rounded),
               label: Text(
                 _compassRequested
-                    ? 'حرّك الموبايل لتفعيل البوصلة...'
+                    ? 'حرّك الجهاز لتفعيل البوصلة...'
                     : 'تفعيل البوصلة الحية',
               ),
             ),

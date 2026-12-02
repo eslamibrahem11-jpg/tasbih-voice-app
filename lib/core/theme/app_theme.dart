@@ -53,7 +53,7 @@ const List<AppThemePreset> kAppThemes = [
   ),
   AppThemePreset(
     id: 'burgundy',
-    nameAr: 'برغندي 3D',
+    nameAr: 'عنّابي 3D',
     isLight: false,
     primary: Color(0xFFE11D48),
     accent: Color(0xFFE8C574),
@@ -296,7 +296,7 @@ void showThemePickerSheet(BuildContext context, WidgetRef ref) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'اختر مظهر التطبيق (3D Themes)',
+                'اختر مظهر التطبيق',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

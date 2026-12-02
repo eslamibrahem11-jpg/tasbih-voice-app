@@ -86,7 +86,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
             TextField(
               controller: titleCtrl,
               decoration: const InputDecoration(
-                labelText: 'نص الذكر (مثلاً: يا حي يا قيوم)',
+                labelText: 'نص الذكر (مثال: يا حي يا قيوم)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -95,7 +95,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
               controller: targetCtrl,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(
-                labelText: 'الهدف (مثلاً: 33 أو 100)',
+                labelText: 'الهدف (مثال: 33 أو 100)',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -170,7 +170,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                   Row(
                     children: [
                       IconButton(
-                        tooltip: 'تغيير المظهر 3D',
+                        tooltip: 'تغيير المظهر',
                         onPressed: () => showThemePickerSheet(context, ref),
                         icon: Icon(
                           Icons.palette_rounded,

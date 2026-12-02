@@ -108,11 +108,11 @@ class ScoreboardRepository {
 
   Future<String> addFriendById(String friendId) async {
     if (!SupabaseConfig.isConfigured) {
-      return 'أضف مفاتيح Supabase الأول.';
+      return 'يرجى إعداد مفاتيح Supabase أولاً.';
     }
     final client = Supabase.instance.client;
     if (client.auth.currentUser == null) {
-      return 'سجّل دخولك الأول عشان تبعت طلب صداقة.';
+      return 'يرجى تسجيل الدخول أولاً لإرسال طلب صداقة.';
     }
     try {
       final res = await client.rpc(
@@ -123,19 +123,19 @@ class ScoreboardRepository {
     } on PostgrestException catch (e) {
       return 'تعذر الإرسال: ${e.message}';
     } catch (e) {
-      return 'حصل خطأ: $e';
+      return 'حدث خطأ: $e';
     }
   }
 
   Future<String> addFriendByCode(String inviteCode) async {
     if (!SupabaseConfig.isConfigured) {
-      return 'أضف مفاتيح Supabase الأول.';
+      return 'يرجى إعداد مفاتيح Supabase أولاً.';
     }
     final clean = inviteCode.trim().toUpperCase();
-    if (clean.isEmpty) return 'اكتب كود الدعوة الأول.';
+    if (clean.isEmpty) return 'أدخل رمز الدعوة أولاً.';
     final client = Supabase.instance.client;
     if (client.auth.currentUser == null) {
-      return 'سجّل دخولك الأول عشان تبعت طلب صداقة.';
+      return 'يرجى تسجيل الدخول أولاً لإرسال طلب صداقة.';
     }
     try {
       final res = await client.rpc(
@@ -146,7 +146,7 @@ class ScoreboardRepository {
     } on PostgrestException catch (e) {
       return 'تعذر الإرسال: ${e.message}';
     } catch (e) {
-      return 'حصل خطأ: $e';
+      return 'حدث خطأ: $e';
     }
   }
 
@@ -182,7 +182,7 @@ class ScoreboardRepository {
       );
       return (res as String?) ?? (accept ? 'تم القبول!' : 'تم الرفض.');
     } catch (e) {
-      return 'حصل خطأ: $e';
+      return 'حدث خطأ: $e';
     }
   }
 }
