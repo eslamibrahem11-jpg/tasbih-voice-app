@@ -7,12 +7,86 @@ import 'package:mushaf_text/mushaf_text.dart' as mushaf;
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
+const List<String> _kJuzNames = [
+  'الم',
+  'سيقول',
+  'تلك الرسل',
+  'لن تنالوا',
+  'والمحصنات',
+  'لا يحب الله',
+  'وإذا سمعوا',
+  'ولو أننا',
+  'قال الملأ',
+  'واعلموا',
+  'يعتذرون',
+  'وما من دابة',
+  'وما أبرئ',
+  'ربما',
+  'سبحان الذي',
+  'قال ألم',
+  'اقترب للناس',
+  'قد أفلح',
+  'وقال الذين',
+  'أمن خلق',
+  'اتل ما أوحي',
+  'ومن يقنت',
+  'وما لي',
+  'فمن أظلم',
+  'إليه يرد',
+  'حم',
+  'قال فما خطبكم',
+  'قد سمع الله',
+  'تبارك',
+  'عمّ',
+];
+
+const List<int> _kJuzStartPages = [
+  1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
+  201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+  402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+];
+
 String _toArabicDigits(int number) {
   const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   return number.toString().split('').map((c) {
     final i = int.tryParse(c);
     return i == null ? c : digits[i];
   }).join();
+}
+
+int _juzForPage(int page) {
+  for (int i = _kJuzStartPages.length - 1; i >= 0; i--) {
+    if (page >= _kJuzStartPages[i]) return i + 1;
+  }
+  return 1;
+}
+
+String _juzLabel(int juz) {
+  final idx = (juz - 1).clamp(0, 29);
+  return 'الجزء ${_toArabicDigits(juz)} • ${_kJuzNames[idx]}';
+}
+
+String _hizbLabelForPage(int page) {
+  final juz = _juzForPage(page);
+  final start = _kJuzStartPages[juz - 1];
+  final end = juz < 30 ? _kJuzStartPages[juz] - 1 : quran.totalPagesCount;
+  final totalInJuz = math.max(1, end - start + 1);
+  final offset = (page - start).clamp(0, totalInJuz - 1);
+  final eighth = ((offset * 8) / totalInJuz).floor().clamp(0, 7);
+  final isSecondHizb = eighth >= 4;
+  final hizbNum = (juz - 1) * 2 + (isSecondHizb ? 2 : 1);
+  final quarter = eighth % 4;
+  final h = _toArabicDigits(hizbNum);
+  switch (quarter) {
+    case 1:
+      return 'ربع الحزب $h';
+    case 2:
+      return 'نصف الحزب $h';
+    case 3:
+      return 'ثلاثة أرباع الحزب $h';
+    default:
+      return 'الحزب $h';
+  }
 }
 
 class QuranScreen extends ConsumerStatefulWidget {
@@ -25,6 +99,7 @@ class QuranScreen extends ConsumerStatefulWidget {
 class _QuranScreenState extends ConsumerState<QuranScreen> {
   String _query = '';
   int? _bookmarkedPage;
+  int _tabIndex = 0; // 0 = السور, 1 = الأجزاء والأحزاب
 
   @override
   void initState() {
@@ -105,109 +180,289 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                child: TextField(
-                  onChanged: (v) => setState(() => _query = v),
-                  style: GoogleFonts.cairo(color: textColor, fontSize: 14),
-                  decoration: InputDecoration(
-                    hintText: 'ابحث عن سورة...',
-                    hintStyle: GoogleFonts.cairo(color: subColor, fontSize: 14),
-                    prefixIcon: Icon(Icons.search, color: subColor),
-                    filled: true,
-                    fillColor: cardColor,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      borderSide: BorderSide.none,
-                    ),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _tabIndex = 0),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _tabIndex == 0 ? primary : Colors.transparent,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Text(
+                              'السور (١١٤)',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: _tabIndex == 0 ? Colors.white : subColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => setState(() => _tabIndex = 1),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _tabIndex == 1 ? primary : Colors.transparent,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Text(
+                              'الأجزاء والأحزاب',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.cairo(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: _tabIndex == 1 ? Colors.white : subColor,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
+              if (_tabIndex == 0)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                  child: TextField(
+                    onChanged: (v) => setState(() => _query = v),
+                    style: GoogleFonts.cairo(color: textColor, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'ابحث عن سورة...',
+                      hintStyle: GoogleFonts.cairo(color: subColor, fontSize: 14),
+                      prefixIcon: Icon(Icons.search, color: subColor),
+                      filled: true,
+                      fillColor: cardColor,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                  ),
+                ),
               Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
-                  itemCount: surahs.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final surahNum = surahs[index];
-                    final startPage = quran.getPageNumber(surahNum, 1);
-                    final isMakki = quran.getPlaceOfRevelation(surahNum) == 'Makkah';
-                    final verses = quran.getVerseCount(surahNum);
+                child: _tabIndex == 0
+                    ? ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                        itemCount: surahs.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final surahNum = surahs[index];
+                          final startPage = quran.getPageNumber(surahNum, 1);
+                          final isMakki = quran.getPlaceOfRevelation(surahNum) == 'Makkah';
+                          final verses = quran.getVerseCount(surahNum);
 
-                    return InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _openPage(startPage),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: cardColor,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: textColor.withValues(alpha: 0.08),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 38,
-                              height: 38,
-                              alignment: Alignment.center,
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => _openPage(startPage),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                               decoration: BoxDecoration(
-                                color: primary.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                _toArabicDigits(surahNum),
-                                style: GoogleFonts.amiri(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: primary,
+                                color: cardColor,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: textColor.withValues(alpha: 0.08),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  Text(
-                                    'سورة ${quran.getSurahNameArabic(surahNum)}',
-                                    style: GoogleFonts.amiri(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: textColor,
+                                  Container(
+                                    width: 38,
+                                    height: 38,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: primary.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      _toArabicDigits(surahNum),
+                                      style: GoogleFonts.amiri(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: primary,
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    '${isMakki ? 'مكية' : 'مدنية'} • ${_toArabicDigits(verses)} آية',
-                                    style: GoogleFonts.cairo(
-                                      fontSize: 12,
-                                      color: subColor,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'سورة ${quran.getSurahNameArabic(surahNum)}',
+                                          style: GoogleFonts.amiri(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                        Text(
+                                          '${isMakki ? 'مكية' : 'مدنية'} • ${_toArabicDigits(verses)} آية',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            color: subColor,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: textColor.withValues(alpha: 0.06),
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      'ص ${_toArabicDigits(startPage)}',
+                                      style: GoogleFonts.cairo(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: subColor,
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: textColor.withValues(alpha: 0.06),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Text(
-                                'ص ${_toArabicDigits(startPage)}',
-                                style: GoogleFonts.cairo(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: subColor,
-                                ),
+                          );
+                        },
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                        itemCount: 30,
+                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        itemBuilder: (context, index) {
+                          final juzNum = index + 1;
+                          final startPage = _kJuzStartPages[index];
+                          final nextStart = index < 29
+                              ? _kJuzStartPages[index + 1]
+                              : quran.totalPagesCount + 1;
+                          final hizb1 = index * 2 + 1;
+                          final hizb2 = index * 2 + 2;
+                          final hizb2Page = startPage + ((nextStart - startPage) ~/ 2);
+
+                          return Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: cardColor,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: textColor.withValues(alpha: 0.08),
                               ),
                             ),
-                          ],
-                        ),
+                            child: Column(
+                              children: [
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _openPage(startPage),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 38,
+                                        height: 38,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: primary.withValues(alpha: 0.16),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(
+                                          _toArabicDigits(juzNum),
+                                          style: GoogleFonts.amiri(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold,
+                                            color: primary,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          'الجزء ${_toArabicDigits(juzNum)} — ${_kJuzNames[index]}',
+                                          style: GoogleFonts.amiri(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        'ص ${_toArabicDigits(startPage)}',
+                                        style: GoogleFonts.cairo(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: subColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: () => _openPage(startPage),
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(color: primary.withValues(alpha: 0.35)),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                        ),
+                                        child: Text(
+                                          'الحزب ${_toArabicDigits(hizb1)} (ص ${_toArabicDigits(startPage)})',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: () => _openPage(hizb2Page),
+                                        style: OutlinedButton.styleFrom(
+                                          side: BorderSide(color: primary.withValues(alpha: 0.35)),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10),
+                                          ),
+                                          padding: const EdgeInsets.symmetric(vertical: 6),
+                                        ),
+                                        child: Text(
+                                          'الحزب ${_toArabicDigits(hizb2)} (ص ${_toArabicDigits(hizb2Page)})',
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: textColor,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ),
@@ -231,7 +486,9 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
   int? _bookmarkedPage;
   bool _darkMushaf = true;
   bool _tajweed = false;
-  bool _showChrome = true;
+  bool _showChrome = false;
+  Offset? _pointerDownPos;
+  DateTime? _pointerDownTime;
 
   @override
   void initState() {
@@ -288,13 +545,14 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     final colors = _darkMushaf ? mushaf.MushafColors.dark : mushaf.MushafColors.light;
     final bgColor = _darkMushaf ? const Color(0xFF141414) : const Color(0xFFFDFBF7);
     final barBg = _darkMushaf
-        ? const Color(0xFF1E1E1E).withValues(alpha: 0.90)
-        : const Color(0xFFF5EFE3).withValues(alpha: 0.92);
+        ? const Color(0xFF1E1E1E).withValues(alpha: 0.92)
+        : const Color(0xFFF5EFE3).withValues(alpha: 0.94);
     final iconColor = _darkMushaf ? const Color(0xFFEFEFEF) : const Color(0xFF222222);
     final metaColor = _darkMushaf
-        ? const Color(0xFF9A9A9A)
+        ? const Color(0xFF9E9E9E)
         : const Color(0xFF8A7559);
     final isBookmarked = _bookmarkedPage == _currentPage;
+    final currentJuz = _juzForPage(_currentPage);
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -302,9 +560,23 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
         backgroundColor: bgColor,
         body: Stack(
           children: [
-            GestureDetector(
+            Listener(
               behavior: HitTestBehavior.translucent,
-              onTap: () => setState(() => _showChrome = !_showChrome),
+              onPointerDown: (e) {
+                _pointerDownPos = e.position;
+                _pointerDownTime = DateTime.now();
+              },
+              onPointerUp: (e) {
+                if (_pointerDownPos != null && _pointerDownTime != null) {
+                  final dist = (e.position - _pointerDownPos!).distance;
+                  final ms = DateTime.now().difference(_pointerDownTime!).inMilliseconds;
+                  if (dist < 14 && ms < 350) {
+                    setState(() => _showChrome = !_showChrome);
+                  }
+                }
+                _pointerDownPos = null;
+                _pointerDownTime = null;
+              },
               child: SafeArea(
                 child: PageView.builder(
                   controller: _pageController,
@@ -313,17 +585,12 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                   itemBuilder: (context, index) {
                     final pageNum = index + 1;
                     final pageData = quran.getPageData(pageNum);
-                    final firstSurah = pageData.isNotEmpty
-                        ? (pageData.first['surah'] as int)
-                        : 1;
-                    final firstStart = pageData.isNotEmpty
-                        ? (pageData.first['start'] as int)
-                        : 1;
-                    final juz = quran.getJuzNumber(firstSurah, firstStart);
+                    final juz = _juzForPage(pageNum);
                     final surahNames = pageData
                         .map((e) => quran.getSurahNameArabic(e['surah'] as int))
                         .toSet()
                         .join(' و');
+                    final hizbText = _hizbLabelForPage(pageNum);
 
                     return LayoutBuilder(
                       builder: (context, constraints) {
@@ -348,11 +615,10 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                       vertical: 4,
                                     ),
                                     child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text(
-                                          'الجزء ${_toArabicDigits(juz)}',
+                                          _juzLabel(juz),
                                           style: GoogleFonts.cairo(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
@@ -378,26 +644,40 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                     ),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.only(top: 4, bottom: 2),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: metaColor.withValues(alpha: 0.45),
+                                    padding: const EdgeInsets.fromLTRB(6, 4, 6, 2),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          hizbText,
+                                          style: GoogleFonts.cairo(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: metaColor,
+                                          ),
                                         ),
-                                      ),
-                                      child: Text(
-                                        _toArabicDigits(pageNum),
-                                        style: GoogleFonts.amiri(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.bold,
-                                          color: metaColor,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 14,
+                                            vertical: 1,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(14),
+                                            border: Border.all(
+                                              color: metaColor.withValues(alpha: 0.45),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            _toArabicDigits(pageNum),
+                                            style: GoogleFonts.amiri(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                              color: metaColor,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                        const SizedBox(width: 48),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -426,7 +706,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              top: _showChrome ? 0 : -110,
+              top: _showChrome ? 0 : -120,
               left: 0,
               right: 0,
               child: ClipRect(
@@ -447,14 +727,27 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         Expanded(
-                          child: Text(
-                            'مصحف المدينة النبوية',
-                            textAlign: TextAlign.center,
-                            style: GoogleFonts.cairo(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: iconColor,
-                            ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _juzLabel(currentJuz),
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: iconColor,
+                                ),
+                              ),
+                              Text(
+                                _hizbLabelForPage(_currentPage),
+                                textAlign: TextAlign.center,
+                                style: GoogleFonts.cairo(
+                                  fontSize: 11,
+                                  color: metaColor,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         IconButton(
@@ -491,7 +784,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              bottom: _showChrome ? 16 : -110,
+              bottom: _showChrome ? 16 : -120,
               left: 16,
               right: 16,
               child: ClipRRect(
