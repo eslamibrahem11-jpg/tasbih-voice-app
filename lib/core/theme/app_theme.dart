@@ -493,9 +493,9 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
       ..strokeWidth = isLit ? 1.35 : 1.0;
     canvas.drawCircle(Offset(x, topY - 2), 3.0, strokePaint);
 
-    const w = 22.0;
-    const h = 34.0;
-    final bodyTop = topY + 9.0;
+    const w = 16.0;
+    const h = 23.0;
+    final bodyTop = topY + 6.0;
     final bodyBot = bodyTop + h;
     final center = Offset(x, bodyTop + h * 0.48);
 
@@ -554,15 +554,15 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
     // Inner Islamic pointed arch window
     final arch = Path()
       ..moveTo(x - w * 0.28, bodyBot - 4)
-      ..lineTo(x - w * 0.28, bodyTop + 13)
-      ..quadraticBezierTo(x, bodyTop + 5, x + w * 0.28, bodyTop + 13)
+      ..lineTo(x - w * 0.28, bodyTop + 10)
+      ..quadraticBezierTo(x, bodyTop + 4, x + w * 0.28, bodyTop + 10)
       ..lineTo(x + w * 0.28, bodyBot - 4);
     canvas.drawPath(arch, strokePaint);
 
     // Bottom curved base
     final baseCurve = Path()
       ..moveTo(x - w * 0.36, bodyBot)
-      ..quadraticBezierTo(x, bodyBot + 7, x + w * 0.36, bodyBot);
+      ..quadraticBezierTo(x, bodyBot + 5, x + w * 0.36, bodyBot);
     canvas.drawPath(baseCurve, strokePaint);
   }
 
@@ -580,7 +580,7 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
       final sx = i * segW;
       final gPath = Path()
         ..moveTo(sx, 0)
-        ..quadraticBezierTo(sx + segW / 2, 22, sx + segW, 0);
+        ..quadraticBezierTo(sx + segW / 2, 13, sx + segW, 0);
       canvas.drawPath(gPath, garlandPaint);
     }
 
@@ -606,17 +606,17 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
     }
 
     // 3. Two delicate hanging crescents tucked cleanly between lanterns
-    _drawHangingCrescent(canvas, size.width * 0.34, 46, gold);
-    _drawHangingCrescent(canvas, size.width * 0.66, 42, gold);
+    _drawHangingCrescent(canvas, size.width * 0.33, 22, gold);
+    _drawHangingCrescent(canvas, size.width * 0.67, 20, gold);
 
     // 4. Six Hanging Lanterns — each tied 1-to-1 to the 6 core Adhkar (lights up when >= 33!)
     const lanternLayout = [
-      (0.09, 54.0),
-      (0.24, 34.0),
-      (0.42, 62.0),
-      (0.58, 56.0),
-      (0.76, 36.0),
-      (0.91, 58.0),
+      (0.08, 22.0),
+      (0.22, 14.0),
+      (0.42, 24.0),
+      (0.58, 24.0),
+      (0.78, 14.0),
+      (0.92, 22.0),
     ];
     for (var i = 0; i < lanternLayout.length; i++) {
       final (fx, topY) = lanternLayout[i];
