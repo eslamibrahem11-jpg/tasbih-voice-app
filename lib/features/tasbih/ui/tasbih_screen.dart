@@ -179,27 +179,27 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
           child: Column(
             children: [
-              // Clean Top Header
+              // Quranic Verse Top Banner
+              Text(
+                '﴿ وَتَزَوَّدُوا فَإِنَّ خَيْرَ الزَّادِ التَّقْوَىٰ ﴾',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: themePreset.accent,
+                      letterSpacing: 0.3,
+                    ),
+              ),
+              const SizedBox(height: 6),
+              // Clean Action & Daily Total Row
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'زاد',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                      ),
-                      Text(
-                        'مجموع اليوم: ${state.todayTotal} تسبيحة',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: themePreset.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                    ],
+                  Text(
+                    'مجموع اليوم: ${state.todayTotal} تسبيحة',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: themePreset.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
                   Row(
                     children: [
