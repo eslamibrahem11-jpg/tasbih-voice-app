@@ -63,7 +63,7 @@ int _juzForPage(int page) {
 
 String _juzLabel(int juz) {
   final idx = (juz - 1).clamp(0, 29);
-  return 'الجزء ${_toArabicDigits(juz)} • ${_kJuzNames[idx]}';
+  return 'الجزء ${_toArabicDigits(juz)}';
 }
 
 String _hizbLabelForPage(int page) {
@@ -393,7 +393,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          'الجزء ${_toArabicDigits(juzNum)} — ${_kJuzNames[index]}',
+                                          'الجزء ${_toArabicDigits(juzNum)}',
                                           style: GoogleFonts.amiri(
                                             fontSize: 20,
                                             fontWeight: FontWeight.bold,
