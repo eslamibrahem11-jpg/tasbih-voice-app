@@ -1,3 +1,4 @@
+import '../../auth/logic/auth_service.dart';
 import '../../../core/l10n/app_strings.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math' as math;
@@ -176,6 +177,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
         Supabase.instance.client.auth.currentUser != null;
     final themePreset = ref.watch(themeControllerProvider);
     final lang = ref.watch(languageProvider);
+    final isAnon = ref.watch(anonymousModeProvider);
 
     return SafeArea(
         child: Padding(
@@ -273,10 +275,12 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                           builder: (_) => const ProfileSheet(),
                         ),
                         icon: Icon(
-                          Icons.account_circle_rounded,
-                          color: isSignedIn
-                              ? themePreset.primary
-                              : Colors.grey,
+                          isAnon
+                              ? Icons.visibility_off_rounded
+                              : Icons.account_circle_rounded,
+                          color: isAnon
+                              ? themePreset.accent
+                              : (isSignedIn ? themePreset.primary : Colors.grey),
                         ),
                       ),
                     ],

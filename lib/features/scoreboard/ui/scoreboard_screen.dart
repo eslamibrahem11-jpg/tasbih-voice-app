@@ -1,3 +1,4 @@
+import '../../auth/logic/auth_service.dart';
 import '../../../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -98,6 +99,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
   Widget build(BuildContext context) {
     final repo = ref.watch(scoreboardRepoProvider);
     final lang = ref.watch(languageProvider);
+    final isAnon = ref.watch(anonymousModeProvider);
     ref.watch(scoreboardRefreshProvider);
 
     return SafeArea(
@@ -129,7 +131,7 @@ class _ScoreboardScreenState extends ConsumerState<ScoreboardScreen> {
                         isScrollControlled: true,
                         builder: (_) => const ProfileSheet(),
                       ).then((_) => setState(() {})),
-                      icon: const Icon(Icons.account_circle_rounded, size: 26),
+                      icon: Icon(isAnon ? Icons.visibility_off_rounded : Icons.account_circle_rounded, size: 26, color: isAnon ? AppTheme.goldAccent : null),
                     ),
                     const SizedBox(width: 4),
                     FilledButton.tonalIcon(

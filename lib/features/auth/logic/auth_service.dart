@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/supabase_config.dart';
@@ -161,3 +162,42 @@ class AuthService {
 }
 
 final authServiceProvider = Provider<AuthService>((ref) => AuthService());
+
+
+class AnonymousModeNotifier extends StateNotifier<bool> {
+  final AuthService _auth;
+
+  AnonymousModeNotifier(this._auth) : super(false) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final local = prefs.getBool('is_anonymous_mode') ?? false;
+    state = local;
+    final profile = await _auth.getCurrentProfile();
+    if (profile != null) {
+      state = profile.isAnonymous;
+      await prefs.setBool('is_anonymous_mode', profile.isAnonymous);
+    }
+  }
+
+  Future<String?> toggle(bool value) async {
+    final prev = state;
+    state = value;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('is_anonymous_mode', value);
+    final err = await _auth.setAnonymousMode(value);
+    if (err != null) {
+      state = prev;
+      await prefs.setBool('is_anonymous_mode', prev);
+      return err;
+    }
+    return null;
+  }
+}
+
+final anonymousModeProvider =
+    StateNotifierProvider<AnonymousModeNotifier, bool>((ref) {
+  return AnonymousModeNotifier(ref.watch(authServiceProvider));
+});

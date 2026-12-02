@@ -44,6 +44,7 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
   @override
   Widget build(BuildContext context) {
     final auth = ref.read(authServiceProvider);
+    final isAnon = ref.watch(anonymousModeProvider);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
@@ -128,6 +129,29 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                                   .textTheme
                                   .bodySmall
                                   ?.copyWith(color: Colors.grey),
+                            ),
+                          if (isAnon)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.visibility_off_rounded,
+                                    size: 14,
+                                    color: Theme.of(context).colorScheme.secondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'الوضع الخفي مُفعّل',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context).colorScheme.secondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                         ],
                       ),
@@ -267,13 +291,13 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('الوضع الخفي في الترتيب'),
                   subtitle: const Text('يظهر اسمك بصيغة "مُسبّح خفي" لدى الآخرين'),
-                  value: _anonOverride ?? profile.isAnonymous,
+                  value: isAnon,
                   onChanged: (val) async {
-                    setState(() => _anonOverride = val);
-                    final err = await auth.setAnonymousMode(val);
+                    final err = await ref
+                        .read(anonymousModeProvider.notifier)
+                        .toggle(val);
                     if (!context.mounted) return;
                     if (err != null) {
-                      setState(() => _anonOverride = !val);
                       ScaffoldMessenger.of(context)
                           .showSnackBar(SnackBar(content: Text(err)));
                     } else {
