@@ -517,6 +517,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
+  mushaf_text:
+    dependency: "direct main"
+    description:
+      name: mushaf_text
+      sha256: "026cff2957af9fa58488df74a747af06cc837694c77f461d24b48d0224470b17"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.4.1"
   objective_c:
     dependency: transitive
     description:

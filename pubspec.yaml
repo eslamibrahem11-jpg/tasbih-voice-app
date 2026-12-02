@@ -26,6 +26,7 @@ dependencies:
   shared_preferences: ^2.3.3
   intl: any
   quran: ^1.4.1
+  mushaf_text: ^1.4.1
 
 dev_dependencies:
   flutter_test:
