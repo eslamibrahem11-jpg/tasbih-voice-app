@@ -105,7 +105,7 @@ class _NextPrayerBannerState extends ConsumerState<NextPrayerBanner> {
               ),
               const SizedBox(width: 8),
               Text(
-                'القادمة: $_prayerName ($timeStr)',
+                'الصلاة القادمة: $_prayerName ($timeStr)',
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,

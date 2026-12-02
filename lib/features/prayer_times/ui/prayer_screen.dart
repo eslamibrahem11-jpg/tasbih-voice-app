@@ -179,7 +179,7 @@ class PrayerScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'القادمة: ${PrayerService.prayerArabicName(bundle.nextPrayer)}',
+                                  'الصلاة القادمة: ${PrayerService.prayerArabicName(bundle.nextPrayer)}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 24,
