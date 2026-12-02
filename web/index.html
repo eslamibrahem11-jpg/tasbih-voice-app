@@ -41,8 +41,94 @@
       });
     }
   </script>
+
+  <style>
+    #zad-loader {
+      position: fixed; inset: 0; z-index: 99999; overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #0C5C38 0%, #053A22 52%, #021E11 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #zad-loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #zad-loader .z-pat {
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 1px, transparent 1px),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 18px),
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 18px);
+      background-size: 24px 24px, 26px 26px, 26px 26px;
+    }
+    #zad-loader .z-aura {
+      position: absolute; width: 280px; height: 280px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.24) 0%, rgba(120,220,170,0.12) 45%, transparent 72%);
+      filter: blur(16px);
+    }
+    #zad-loader .z-sweep, #zad-loader .z-core {
+      position: absolute; left: 50%; top: 50%; width: 1200px; margin-left: -600px;
+      pointer-events: none; mix-blend-mode: screen; opacity: 0;
+      transform: translate(-380px, 420px) rotate(45deg);
+      animation: zDiagSweep 2.2s cubic-bezier(0.35, 0, 0.2, 1) 0.5s infinite;
+    }
+    #zad-loader .z-sweep {
+      height: 130px; margin-top: -65px; filter: blur(8px); z-index: 6;
+      background: linear-gradient(to bottom, transparent 0%, rgba(160,255,210,0.18) 22%, rgba(255,250,220,0.8) 48%, rgba(255,255,255,0.96) 51%, rgba(255,240,185,0.55) 58%, transparent 100%);
+    }
+    #zad-loader .z-core {
+      height: 24px; margin-top: -12px; filter: blur(2px); z-index: 7;
+      background: linear-gradient(to bottom, transparent 0%, rgba(255,255,255,0.94) 50%, transparent 100%);
+    }
+    #zad-loader .z-card {
+      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+      animation: zPop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #zad-loader .z-card img {
+      width: 175px; height: 175px; border-radius: 40px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.48), 0 0 32px rgba(255,255,255,0.16);
+    }
+    #zad-loader .z-track {
+      position: absolute; bottom: 54px; width: 120px; height: 3px; border-radius: 99px;
+      background: rgba(255,255,255,0.15); overflow: hidden; z-index: 3;
+    }
+    #zad-loader .z-fill {
+      width: 45%; height: 100%; border-radius: 99px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.2), #FFFFFF, rgba(255,255,255,0.2));
+      animation: zSlide 1.15s ease-in-out infinite;
+    }
+    @keyframes zPop {
+      from { opacity: 0; transform: scale(0.84) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes zDiagSweep {
+      0% { opacity: 0; transform: translate(-380px, 420px) rotate(45deg); }
+      14% { opacity: 1; }
+      54% { opacity: 1; transform: translate(380px, -420px) rotate(45deg); }
+      62%, 100% { opacity: 0; transform: translate(380px, -420px) rotate(45deg); }
+    }
+    @keyframes zSlide {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(260%); }
+    }
+  </style>
 </head>
 <body>
+  <div id="zad-loader">
+    <div class="z-pat"></div>
+    <div class="z-aura"></div>
+    <div class="z-sweep"></div>
+    <div class="z-core"></div>
+    <div class="z-card"><img src="icons/Icon-512.png" alt="زاد" /></div>
+    <div class="z-track"><div class="z-fill"></div></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var el = document.getElementById('zad-loader');
+      if (el) { setTimeout(function(){ el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 650); }, 450); }
+    });
+    setTimeout(function () {
+      var el = document.getElementById('zad-loader');
+      if (el) { el.classList.add('hide'); setTimeout(function(){ el.remove(); }, 650); }
+    }, 6500);
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

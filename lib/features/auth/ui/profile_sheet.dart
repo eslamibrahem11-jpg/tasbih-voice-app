@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/l10n/app_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -322,6 +323,44 @@ class _ProfileSheetState extends ConsumerState<ProfileSheet> {
                   },
                   icon: const Icon(Icons.logout_rounded),
                   label: Text(S.tr(lang, 'sign_out')),
+                ),
+                const SizedBox(height: 6),
+                TextButton.icon(
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (dCtx) => Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: AlertDialog(
+                          title: const Text('حذف الحساب نهائياً'),
+                          content: const Text(
+                            'هل أنت متأكد؟ سيتم حذف حسابك وسجل التسبيح نهائياً ولا يمكن التراجع.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dCtx, false),
+                              child: const Text('إلغاء'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(dCtx, true),
+                              style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+                              child: const Text('حذف نهائي'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                    if (confirm == true) {
+                      try {
+                        await Supabase.instance.client.rpc('delete_own_account');
+                      } catch (_) {}
+                      await auth.signOut();
+                      if (context.mounted) Navigator.pop(context);
+                    }
+                  },
+                  style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+                  icon: const Icon(Icons.delete_forever_rounded, size: 18),
+                  label: const Text('حذف الحساب نهائياً'),
                 ),
               ],
             );
