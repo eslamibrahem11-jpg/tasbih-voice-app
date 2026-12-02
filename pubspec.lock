@@ -520,10 +520,9 @@ packages:
   mushaf_text:
     dependency: "direct main"
     description:
-      name: mushaf_text
-      sha256: "026cff2957af9fa58488df74a747af06cc837694c77f461d24b48d0224470b17"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/mushaf_text"
+      relative: true
+    source: path
     version: "1.4.1"
   objective_c:
     dependency: transitive

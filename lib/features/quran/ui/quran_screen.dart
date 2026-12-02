@@ -1,44 +1,12 @@
 import 'dart:math' as math;
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mushaf_text/mushaf_text.dart' as mushaf;
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
-
-const List<String> _kJuzNames = [
-  'الم',
-  'سيقول',
-  'تلك الرسل',
-  'لن تنالوا',
-  'والمحصنات',
-  'لا يحب الله',
-  'وإذا سمعوا',
-  'ولو أننا',
-  'قال الملأ',
-  'واعلموا',
-  'يعتذرون',
-  'وما من دابة',
-  'وما أبرئ',
-  'ربما',
-  'سبحان الذي',
-  'قال ألم',
-  'اقترب للناس',
-  'قد أفلح',
-  'وقال الذين',
-  'أمن خلق',
-  'اتل ما أوحي',
-  'ومن يقنت',
-  'وما لي',
-  'فمن أظلم',
-  'إليه يرد',
-  'حم',
-  'قال فما خطبكم',
-  'قد سمع الله',
-  'تبارك',
-  'عمّ',
-];
 
 const List<int> _kJuzStartPages = [
   1, 22, 42, 62, 82, 102, 121, 142, 162, 182,
@@ -61,10 +29,7 @@ int _juzForPage(int page) {
   return 1;
 }
 
-String _juzLabel(int juz) {
-  final idx = (juz - 1).clamp(0, 29);
-  return 'الجزء ${_toArabicDigits(juz)}';
-}
+String _juzLabel(int juz) => 'الجزء ${_toArabicDigits(juz)}';
 
 String _hizbLabelForPage(int page) {
   final juz = _juzForPage(page);
@@ -99,7 +64,7 @@ class QuranScreen extends ConsumerStatefulWidget {
 class _QuranScreenState extends ConsumerState<QuranScreen> {
   String _query = '';
   int? _bookmarkedPage;
-  int _tabIndex = 0; // 0 = السور, 1 = الأجزاء والأحزاب
+  int _tabIndex = 0;
 
   @override
   void initState() {
@@ -487,6 +452,8 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
   bool _darkMushaf = true;
   bool _tajweed = false;
   bool _showChrome = false;
+  String _bannerTheme = 'gold'; // 'gold' | 'brown' | 'green'
+  int _bannerVersion = 0;
   Offset? _pointerDownPos;
   DateTime? _pointerDownTime;
 
@@ -500,13 +467,59 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
 
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
+    final savedTheme = prefs.getString('quran_banner_theme') ?? 'gold';
+    final savedDark = prefs.getBool('quran_dark_mode') ?? true;
     if (mounted) {
       setState(() {
         _bookmarkedPage = prefs.getInt('quran_bookmark_page');
-        _darkMushaf = prefs.getBool('quran_dark_mode') ?? true;
+        _darkMushaf = savedDark;
         _tajweed = prefs.getBool('quran_tajweed_mode') ?? false;
+        _bannerTheme = savedTheme;
       });
     }
+    await _applyBannerTheme(savedTheme, savedDark);
+  }
+
+  Color _rosetteAccent(String themeKey, bool isDark) {
+    switch (themeKey) {
+      case 'brown':
+        return isDark ? const Color(0xFFC9827B) : const Color(0xFF6E2B26);
+      case 'green':
+        return isDark ? const Color(0xFF5EC48F) : const Color(0xFF1E7A4B);
+      default:
+        return isDark ? const Color(0xFFD9B372) : const Color(0xFFB08446);
+    }
+  }
+
+  Future<void> _applyBannerTheme(String themeKey, bool isDark) async {
+    final asset = switch (themeKey) {
+      'brown' => 'assets/quran/banner_brown.png',
+      'green' => 'assets/quran/banner_green.png',
+      _ => 'assets/quran/banner_gold.png',
+    };
+    final textColor = switch (themeKey) {
+      'brown' => const Color(0xFF3A1514),
+      'green' => const Color(0xFF0F3A24),
+      _ => const Color(0xFF3B2812),
+    };
+    mushaf.mushafBannerTextColor = textColor;
+    mushaf.mushafAccentColor = _rosetteAccent(themeKey, isDark);
+    try {
+      final data = await rootBundle.load(asset);
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      mushaf.mushafBannerImage = frame.image;
+      if (mounted) {
+        setState(() => _bannerVersion++);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _selectBannerTheme(String themeKey) async {
+    setState(() => _bannerTheme = themeKey);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('quran_banner_theme', themeKey);
+    await _applyBannerTheme(themeKey, _darkMushaf);
   }
 
   Future<void> _toggleDarkMode() async {
@@ -514,6 +527,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     setState(() => _darkMushaf = next);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('quran_dark_mode', next);
+    await _applyBannerTheme(_bannerTheme, next);
   }
 
   Future<void> _toggleTajweed() async {
@@ -534,6 +548,33 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     }
   }
 
+  Widget _buildThemeDot(String key, Color color, String tooltip) {
+    final selected = _bannerTheme == key;
+    return Tooltip(
+      message: tooltip,
+      child: GestureDetector(
+        onTap: () => _selectBannerTheme(key),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          width: selected ? 24 : 20,
+          height: selected ? 24 : 20,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? Colors.white : Colors.white.withValues(alpha: 0.35),
+              width: selected ? 2.5 : 1.2,
+            ),
+            boxShadow: selected
+                ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -551,6 +592,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     final metaColor = _darkMushaf
         ? const Color(0xFF9E9E9E)
         : const Color(0xFF8A7559);
+    final accentColor = _rosetteAccent(_bannerTheme, _darkMushaf);
     final isBookmarked = _bookmarkedPage == _currentPage;
     final currentJuz = _juzForPage(_currentPage);
 
@@ -638,6 +680,9 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                   ),
                                   Expanded(
                                     child: mushaf.MushafPage(
+                                      key: ValueKey(
+                                        'p_${pageNum}_${_bannerTheme}_${_bannerVersion}_$_darkMushaf',
+                                      ),
                                       page: pageNum,
                                       colors: colors,
                                       tajweed: _tajweed,
@@ -664,7 +709,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(14),
                                             border: Border.all(
-                                              color: metaColor.withValues(alpha: 0.45),
+                                              color: accentColor.withValues(alpha: 0.55),
                                             ),
                                           ),
                                           child: Text(
@@ -706,12 +751,12 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
             AnimatedPositioned(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeOut,
-              top: _showChrome ? 0 : -120,
+              top: _showChrome ? 0 : -140,
               left: 0,
               right: 0,
               child: ClipRect(
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                  filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
                   child: Container(
                     color: barBg,
                     padding: EdgeInsets.fromLTRB(
@@ -720,59 +765,83 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                       8,
                       8,
                     ),
-                    child: Row(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          icon: Icon(Icons.arrow_back, color: iconColor),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _juzLabel(currentJuz),
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: iconColor,
-                                ),
+                        Row(
+                          children: [
+                            IconButton(
+                              icon: Icon(Icons.arrow_back, color: iconColor),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                            Expanded(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    _juzLabel(currentJuz),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: iconColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    _hizbLabelForPage(_currentPage),
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.cairo(
+                                      fontSize: 11,
+                                      color: metaColor,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              Text(
-                                _hizbLabelForPage(_currentPage),
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.cairo(
-                                  fontSize: 11,
-                                  color: metaColor,
-                                ),
+                            ),
+                            IconButton(
+                              tooltip: 'تلوين التجويد',
+                              icon: Icon(
+                                Icons.palette_outlined,
+                                color: _tajweed ? accentColor : iconColor,
                               ),
-                            ],
-                          ),
+                              onPressed: _toggleTajweed,
+                            ),
+                            IconButton(
+                              tooltip: 'المظهر الفاتح / الداكن',
+                              icon: Icon(
+                                _darkMushaf
+                                    ? Icons.light_mode_outlined
+                                    : Icons.dark_mode_outlined,
+                                color: iconColor,
+                              ),
+                              onPressed: _toggleDarkMode,
+                            ),
+                            IconButton(
+                              tooltip: 'حفظ علامة',
+                              icon: Icon(
+                                isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+                                color: isBookmarked ? const Color(0xFFD9383A) : iconColor,
+                              ),
+                              onPressed: _toggleBookmark,
+                            ),
+                          ],
                         ),
-                        IconButton(
-                          tooltip: 'تلوين التجويد',
-                          icon: Icon(
-                            Icons.palette_outlined,
-                            color: _tajweed ? const Color(0xFF2EA37B) : iconColor,
-                          ),
-                          onPressed: _toggleTajweed,
-                        ),
-                        IconButton(
-                          tooltip: 'المظهر الفاتح / الداكن',
-                          icon: Icon(
-                            _darkMushaf ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                            color: iconColor,
-                          ),
-                          onPressed: _toggleDarkMode,
-                        ),
-                        IconButton(
-                          tooltip: 'حفظ علامة',
-                          icon: Icon(
-                            isBookmarked ? Icons.bookmark : Icons.bookmark_border,
-                            color: isBookmarked ? const Color(0xFFD9383A) : iconColor,
-                          ),
-                          onPressed: _toggleBookmark,
+                        const SizedBox(height: 2),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'لون الزخرفة:',
+                              style: GoogleFonts.cairo(
+                                fontSize: 11,
+                                color: metaColor,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            _buildThemeDot('gold', const Color(0xFFD5B176), 'ذهبي'),
+                            _buildThemeDot('brown', const Color(0xFF6B2A26), 'بني'),
+                            _buildThemeDot('green', const Color(0xFF1F8A55), 'أخضر'),
+                          ],
                         ),
                       ],
                     ),
@@ -790,7 +859,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(24),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  filter: ui.ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
                     color: barBg,
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -809,7 +878,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                             value: _currentPage.toDouble(),
                             min: 1,
                             max: quran.totalPagesCount.toDouble(),
-                            activeColor: const Color(0xFF2EA37B),
+                            activeColor: accentColor,
                             onChanged: (v) {
                               final target = v.round();
                               setState(() => _currentPage = target);

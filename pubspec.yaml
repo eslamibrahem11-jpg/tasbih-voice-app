@@ -26,7 +26,8 @@ dependencies:
   shared_preferences: ^2.3.3
   intl: any
   quran: ^1.4.1
-  mushaf_text: ^1.4.1
+  mushaf_text:
+    path: packages/mushaf_text
 
 dev_dependencies:
   flutter_test:
@@ -35,4 +36,6 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter:
+  assets:
+    - assets/quran/
   uses-material-design: true
