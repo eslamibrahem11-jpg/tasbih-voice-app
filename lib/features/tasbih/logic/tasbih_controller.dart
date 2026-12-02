@@ -269,7 +269,7 @@ class TasbihController extends StateNotifier<TasbihState>
   void selectDhikr(DhikrPreset preset) {
     state = state.copyWith(
       activeDhikr: preset,
-      target: preset.defaultTarget,
+      target: 33,
       justHitMilestone: false,
     );
   }
@@ -317,8 +317,7 @@ class TasbihController extends StateNotifier<TasbihState>
     final updatedMap = Map<String, int>.from(state.countsByDhikr);
     updatedMap[preset.id] = nextCount;
 
-    final activeTarget =
-        (preset.id == state.activeDhikr.id) ? state.target : preset.defaultTarget;
+    final activeTarget = 33;
 
     final hitMilestone = activeTarget > 0 &&
         (nextCount ~/ activeTarget) > (prevCount ~/ activeTarget);

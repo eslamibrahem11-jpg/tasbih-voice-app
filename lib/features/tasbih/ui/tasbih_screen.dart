@@ -264,9 +264,9 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
               const NextPrayerBanner(),
               const SizedBox(height: 12),
 
-              // Horizontal Dhikr Pills with live count badges
+              // Horizontal Dhikr Pills with checkmark underneath when >= 33
               SizedBox(
-                height: 44,
+                height: 64,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: state.presets.length + 1,
@@ -320,41 +320,48 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                                 : Colors.white.withValues(alpha: 0.08),
                           ),
                         ),
-                        child: Row(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               preset.title,
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: selected
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
-                                color:
-                                    selected ? Colors.white : Colors.grey[300],
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: selected
+                                    ? (themePreset.isLight
+                                        ? Colors.black
+                                        : Colors.white)
+                                    : (themePreset.isLight
+                                        ? Colors.black87
+                                        : Colors.grey[300]),
                               ),
                             ),
                             if (c > 0) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: selected
-                                      ? themePreset.primary
-                                      : Colors.white.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  '$c',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
+                              const SizedBox(height: 3),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (c >= 33) ...[
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 15,
+                                      color: themePreset.primary,
+                                    ),
+                                    const SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    '$c',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: c >= 33
+                                          ? themePreset.primary
+                                          : themePreset.accent,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ],
                           ],
@@ -366,49 +373,28 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
               ),
               const SizedBox(height: 10),
 
-              // Target Pills
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [33, 99, 100].map((target) {
-                  final isSelected = state.target == target;
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(12),
-                      onTap: () => controller.setTarget(target),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? themePreset.accent.withValues(alpha: 0.18)
-                              : Theme.of(context).cardTheme.color,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isSelected
-                                ? themePreset.accent
-                                : Colors.white.withValues(alpha: 0.08),
-                          ),
-                        ),
-                        child: Text(
-                          'الهدف $target',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? themePreset.accent
-                                : Colors.grey[300],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+              // Bold Target 33 Badge
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: themePreset.accent.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: themePreset.accent.withValues(alpha: 0.65),
+                    width: 1.3,
+                  ),
+                ),
+                child: Text(
+                  'الهدف: 33',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: themePreset.accent,
+                  ),
+                ),
               ),
 
               // Main Center Stage with Flying Dhikr Bubbles!
