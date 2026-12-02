@@ -187,7 +187,7 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'المسبحة الصوتية',
+                        'زاد',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),

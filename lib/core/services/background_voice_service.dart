@@ -57,7 +57,7 @@ class BackgroundVoiceService {
     try {
       if (!await FlutterForegroundTask.isRunningService) {
         await FlutterForegroundTask.startService(
-          notificationTitle: 'المسبحة الصوتية تستمع الآن',
+          notificationTitle: 'زاد يستمع لتسبيحك الآن',
           notificationText: 'مجموع اليوم: $todayTotal تسبيحة',
         );
       }
@@ -69,7 +69,7 @@ class BackgroundVoiceService {
     try {
       if (await FlutterForegroundTask.isRunningService) {
         await FlutterForegroundTask.updateService(
-          notificationTitle: 'المسبحة الصوتية تستمع الآن',
+          notificationTitle: 'زاد يستمع لتسبيحك الآن',
           notificationText: 'مجموع اليوم: $todayTotal تسبيحة',
         );
       }

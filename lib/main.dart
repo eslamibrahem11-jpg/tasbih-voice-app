@@ -28,7 +28,7 @@ class TasbihVoiceApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final preset = ref.watch(themeControllerProvider);
     return MaterialApp(
-      title: 'المسبحة الصوتية',
+      title: 'زاد',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.buildTheme(preset),
       locale: const Locale('ar'),
