@@ -87,7 +87,7 @@ const List<AdhkarItem> kMorningAdhkar = [
       'ar': 'لم يضره شيء بإذن الله.',
       'en': 'Nothing will harm you by Allah’s permission.',
       'fr': 'Rien ne vous nuira avec la permission d’Allah.',
-      'tr': 'Allah'ın izniyle hiçbir şey zarar veremez.',
+      'tr': 'Allah’ın izniyle hiçbir şey zarar veremez.',
       'id': 'Tidak ada sesuatu pun yang dapat membahayakanmu atas izin Allah.',
       'ur': 'اللہ کے حکم سے کوئی چیز نقصان نہیں پہنچائے گی۔',
       'es': 'Nada te hará daño con el permiso de Allah.',
@@ -124,7 +124,7 @@ const List<AdhkarItem> kMorningAdhkar = [
     virtues: {
       'ar': 'حُطّت خطاياه وإن كانت مثل زبد البحر.',
       'en': 'Your sins are forgiven even if they are like the foam of the sea.',
-      'fr': 'Vos péchés sont pardonnés même s'ils sont aussi nombreux que l’écume de la mer.',
+      'fr': 'Vos péchés sont pardonnés même s’ils sont aussi nombreux que l’écume de la mer.',
       'tr': 'Günahları deniz köpüğü kadar olsa bile bağışlanır.',
       'id': 'Dosa-dosanya diampuni meski sebanyak buih di lautan.',
       'ur': 'گناہ معاف کر دیے جاتے ہیں چاہے سمندر کی جھاگ کے برابر ہوں۔',
