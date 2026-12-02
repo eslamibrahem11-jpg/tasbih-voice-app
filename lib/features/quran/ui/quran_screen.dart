@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,6 +6,16 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
+
+String _toArabicDigits(int number) {
+  const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const eastern = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  var str = number.toString();
+  for (var i = 0; i < 10; i++) {
+    str = str.replaceAll(western[i], eastern[i]);
+  }
+  return str;
+}
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -72,7 +83,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   icon: const Icon(Icons.menu_book_rounded, size: 18),
                   label: Text(
                     _bookmarkedPage != null
-                        ? 'صفحة $_bookmarkedPage'
+                        ? 'صفحة ${_toArabicDigits(_bookmarkedPage!)}'
                         : 'افتح المصحف',
                   ),
                 ),
@@ -80,7 +91,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             ),
             const SizedBox(height: 12),
 
-            // Continue Reading Ribbon Card (Ayah-style)
+            // Continue Reading Bookmark Card
             if (_bookmarkedPage != null) ...[
               InkWell(
                 borderRadius: BorderRadius.circular(18),
@@ -116,7 +127,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                                 ),
                               ),
                               Text(
-                                'صفحة $_bookmarkedPage من 604',
+                                'صفحة ${_toArabicDigits(_bookmarkedPage!)} من ٦٠٤',
                                 style: GoogleFonts.amiri(
                                   fontSize: 19,
                                   fontWeight: FontWeight.bold,
@@ -152,7 +163,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
             ),
             const SizedBox(height: 12),
 
-            // 114 Surahs Index jumping directly to exact Mushaf page
+            // 114 Surahs List
             Expanded(
               child: ListView.builder(
                 itemCount: surahs.length,
@@ -171,10 +182,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         backgroundColor: theme.primary.withValues(alpha: 0.16),
                         foregroundColor: theme.primary,
                         child: Text(
-                          '$n',
+                          _toArabicDigits(n),
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 13,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -186,7 +197,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        '${isMakki ? "مكية" : "مدنية"} • $verses آية',
+                        '${isMakki ? "مكية" : "مدنية"} • ${_toArabicDigits(verses)} آية',
                         style: const TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                       trailing: Container(
@@ -199,7 +210,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
-                          'ص $startPage',
+                          'ص ${_toArabicDigits(startPage)}',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
@@ -232,9 +243,9 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
   late PageController _pageController;
   late int _currentPage;
   int? _bookmarkedPage;
-  double _fontSize = 24;
-  bool _warmPaperMode = true; // Signature Ayah warm cream Mushaf paper!
-  bool _showChrome = true;
+  double _fontSize = 23.5;
+  bool _darkMushaf = true;
+  bool _showChrome = false; // Opens clean & distraction-free like Ayah!
 
   @override
   void initState() {
@@ -248,24 +259,24 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _fontSize = prefs.getDouble('quran_font_size') ?? 24;
+      _fontSize = prefs.getDouble('quran_font_size') ?? 23.5;
       _bookmarkedPage = prefs.getInt('quran_bookmark_page');
-      _warmPaperMode = prefs.getBool('quran_warm_paper') ?? true;
+      _darkMushaf = prefs.getBool('quran_dark_mushaf') ?? true;
     });
   }
 
   Future<void> _changeFont(double delta) async {
-    final next = (_fontSize + delta).clamp(18.0, 38.0);
+    final next = (_fontSize + delta).clamp(18.0, 34.0);
     setState(() => _fontSize = next);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('quran_font_size', next);
   }
 
-  Future<void> _togglePaperMode() async {
-    final next = !_warmPaperMode;
-    setState(() => _warmPaperMode = next);
+  Future<void> _toggleMushafMode() async {
+    final next = !_darkMushaf;
+    setState(() => _darkMushaf = next);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('quran_warm_paper', next);
+    await prefs.setBool('quran_dark_mushaf', next);
   }
 
   Future<void> _toggleBookmark() async {
@@ -278,7 +289,11 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
       setState(() => _bookmarkedPage = _currentPage);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم وضع الفاصل المرجعي عند صفحة $_currentPage')),
+          SnackBar(
+            content: Text(
+              'تم حفظ الفاصل المرجعي عند صفحة ${_toArabicDigits(_currentPage)}',
+            ),
+          ),
         );
       }
     }
@@ -290,18 +305,35 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
     super.dispose();
   }
 
-  Widget _buildSingleMushafPage(int pageNumber, AppThemePreset theme) {
+  Widget _buildMushafPage(int pageNumber) {
     final sections = quran.getPageData(pageNumber);
     final firstSec = sections.isNotEmpty
         ? sections.first as Map<dynamic, dynamic>
         : {'surah': 1, 'start': 1, 'end': 7};
-    final headerSurah = firstSec['surah'] as int;
-    final headerVerse = firstSec['start'] as int;
-    final juz = quran.getJuzNumber(headerSurah, headerVerse);
+    final firstSurah = firstSec['surah'] as int;
+    final firstVerse = firstSec['start'] as int;
+    final juz = quran.getJuzNumber(firstSurah, firstVerse);
 
-    final bgColor = _warmPaperMode ? const Color(0xFFFBF6EA) : const Color(0xFF0E1418);
-    final textColor = _warmPaperMode ? const Color(0xFF1F1B16) : const Color(0xFFECE6D8);
-    final frameColor = _warmPaperMode ? const Color(0xFFB5944D) : theme.accent;
+    // Combine surah names if multiple surahs appear on the same page (e.g., "الإسراء والكهف")
+    final uniqueSurahs = <int>[];
+    for (final raw in sections) {
+      final s = (raw as Map<dynamic, dynamic>)['surah'] as int;
+      if (!uniqueSurahs.contains(s)) uniqueSurahs.add(s);
+    }
+    final surahHeaderLabel =
+        uniqueSurahs.map((s) => quran.getSurahNameArabic(s)).join(' و');
+
+    // Exact Ayah Dark & Light Mushaf palettes
+    final bgColor =
+        _darkMushaf ? const Color(0xFF141414) : const Color(0xFFFDFBF7);
+    final textColor =
+        _darkMushaf ? const Color(0xFFEFEFEF) : const Color(0xFF111111);
+    final metaColor =
+        _darkMushaf ? const Color(0xFF8C8C8C) : const Color(0xFFA6895B);
+    final bannerBg =
+        _darkMushaf ? const Color(0xFF1F1F1F) : const Color(0xFFF3EBDD);
+    final bannerBorder =
+        _darkMushaf ? const Color(0xFF3E3E3E) : const Color(0xFFC5A879);
     final isBookmarked = _bookmarkedPage == pageNumber;
 
     return Container(
@@ -310,40 +342,40 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
         children: [
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
+              padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
               child: Column(
                 children: [
-                  // Top Ayah-style Surah & Juz header bar
+                  // Minimalist Ayah-style top metadata row (Juz on right, Surah(s) on left)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'سورة ${quran.getSurahNameArabic(headerSurah)}',
-                          style: GoogleFonts.amiri(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: frameColor,
+                          'الجزء ${_toArabicDigits(juz)}',
+                          style: GoogleFonts.cairo(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: metaColor,
                           ),
                         ),
                         Text(
-                          'الجزء $juz',
-                          style: GoogleFonts.amiri(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: frameColor,
+                          surahHeaderLabel,
+                          style: GoogleFonts.cairo(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: metaColor,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Divider(color: frameColor.withValues(alpha: 0.35), height: 8),
+                  const SizedBox(height: 8),
 
-                  // Mushaf page verses
+                  // Crisp Uthmani Mushaf Page Body
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      physics: const BouncingScrollPhysics(),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: sections.map((raw) {
@@ -363,30 +395,39 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Ornamental Surah Header Banner whenever a new Surah begins on this page
                               if (start == 1) ...[
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
+                                // Ornate Surah Name Banner (matching Ayah screenshot)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 8,
-                                    horizontal: 16,
+                                    horizontal: 18,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: frameColor.withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(14),
+                                    color: bannerBg,
+                                    borderRadius: BorderRadius.circular(10),
                                     border: Border.all(
-                                      color: frameColor.withValues(alpha: 0.55),
+                                      color: bannerBorder,
                                       width: 1.2,
                                     ),
                                   ),
-                                  child: Text(
-                                    'سورة ${quran.getSurahNameArabic(surah)}',
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.amiri(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                      color: textColor,
-                                    ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Icon(Icons.auto_awesome,
+                                          size: 16, color: bannerBorder),
+                                      Text(
+                                        'سُورَةُ ${quran.getSurahNameArabic(surah)}',
+                                        textAlign: TextAlign.center,
+                                        style: GoogleFonts.amiriQuran(
+                                          fontSize: 22,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                      Icon(Icons.auto_awesome,
+                                          size: 16, color: bannerBorder),
+                                    ],
                                   ),
                                 ),
                                 if (surah != 1 && surah != 9) ...[
@@ -394,24 +435,23 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
                                   Text(
                                     quran.basmala,
                                     textAlign: TextAlign.center,
-                                    style: GoogleFonts.amiri(
+                                    style: GoogleFonts.amiriQuran(
                                       fontSize: _fontSize,
-                                      fontWeight: FontWeight.bold,
-                                      color: frameColor,
-                                      height: 1.6,
+                                      color: textColor,
+                                      height: 1.8,
                                     ),
                                   ),
                                 ],
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 4),
                               ],
                               Directionality(
                                 textDirection: TextDirection.rtl,
                                 child: Text(
                                   buf.toString(),
                                   textAlign: TextAlign.justify,
-                                  style: GoogleFonts.amiri(
+                                  style: GoogleFonts.amiriQuran(
                                     fontSize: _fontSize,
-                                    height: 2.0,
+                                    height: 2.05,
                                     color: textColor,
                                   ),
                                 ),
@@ -423,15 +463,28 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
                     ),
                   ),
 
-                  // Bottom page number pill
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      '— $pageNumber —',
-                      style: GoogleFonts.amiri(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: frameColor,
+                  const SizedBox(height: 6),
+
+                  // Bottom ornamental page number badge (Ayah-style pill)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: bannerBg,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: bannerBorder, width: 1),
+                      ),
+                      child: Text(
+                        _toArabicDigits(pageNumber),
+                        style: GoogleFonts.cairo(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.bold,
+                          color: metaColor,
+                        ),
                       ),
                     ),
                   ),
@@ -440,15 +493,15 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
             ),
           ),
 
-          // Classic Red Ribbon Bookmark tucked at top-left when this page is bookmarked
+          // Red Ribbon Bookmark on bookmarked page
           if (isBookmarked)
             const Positioned(
               top: 0,
-              left: 24,
+              left: 22,
               child: Icon(
                 Icons.bookmark_rounded,
                 color: Color(0xFFB91C1C),
-                size: 42,
+                size: 40,
               ),
             ),
         ],
@@ -458,15 +511,19 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = ref.watch(themeControllerProvider);
     final isBookmarked = _bookmarkedPage == _currentPage;
+    final glassBg = (_darkMushaf
+            ? const Color(0xFF1C1C1E)
+            : const Color(0xFFF6F1E6))
+        .withValues(alpha: 0.88);
+    final iconColor = _darkMushaf ? Colors.white : const Color(0xFF1F1B16);
 
     return Scaffold(
       backgroundColor:
-          _warmPaperMode ? const Color(0xFFFBF6EA) : const Color(0xFF0E1418),
+          _darkMushaf ? const Color(0xFF141414) : const Color(0xFFFDFBF7),
       body: Stack(
         children: [
-          // RTL Page-by-Page Swipe across all 604 Mushaf pages
+          // Smooth RTL swipe across all 604 Mushaf pages
           GestureDetector(
             onTap: () => setState(() => _showChrome = !_showChrome),
             child: Directionality(
@@ -476,92 +533,128 @@ class _MushafPageReaderState extends ConsumerState<_MushafPageReader> {
                 itemCount: quran.totalPagesCount,
                 onPageChanged: (idx) =>
                     setState(() => _currentPage = idx + 1),
-                itemBuilder: (_, idx) =>
-                    _buildSingleMushafPage(idx + 1, theme),
+                itemBuilder: (_, idx) => _buildMushafPage(idx + 1),
               ),
             ),
           ),
 
-          // Floating Ayah-style Clean Top Toolbar (tap screen to hide/show)
+          // Floating Frosted-Glass Top Bar (appears on tap, matching Ayah video!)
           if (_showChrome)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              child: Container(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.of(context).padding.top + 4,
-                  left: 8,
-                  right: 8,
-                  bottom: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: (_warmPaperMode
-                          ? const Color(0xFFF3EAD5)
-                          : const Color(0xFF141D22))
-                      .withValues(alpha: 0.96),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 10,
+              child: ClipRect(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.of(context).padding.top + 4,
+                      left: 10,
+                      right: 10,
+                      bottom: 8,
                     ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_rounded,
-                        color: _warmPaperMode ? Colors.black87 : Colors.white,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                    Row(
+                    color: glassBg,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         IconButton(
-                          tooltip: 'تصغير الخط',
-                          icon: Icon(
-                            Icons.text_decrease_rounded,
-                            color: _warmPaperMode ? Colors.black87 : Colors.white,
-                          ),
-                          onPressed: () => _changeFont(-2),
+                          icon: Icon(Icons.arrow_back_rounded, color: iconColor),
+                          onPressed: () => Navigator.pop(context),
                         ),
-                        IconButton(
-                          tooltip: 'تكبير الخط',
-                          icon: Icon(
-                            Icons.text_increase_rounded,
-                            color: _warmPaperMode ? Colors.black87 : Colors.white,
+                        Text(
+                          'مصحف المدينة النبوية',
+                          style: GoogleFonts.cairo(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: iconColor,
                           ),
-                          onPressed: () => _changeFont(2),
                         ),
-                        IconButton(
-                          tooltip: _warmPaperMode ? 'الوضع الليلي' : 'ورق المصحف',
-                          icon: Icon(
-                            _warmPaperMode
-                                ? Icons.dark_mode_rounded
-                                : Icons.wb_sunny_rounded,
-                            color: _warmPaperMode
-                                ? const Color(0xFF8A6A28)
-                                : Colors.amber,
-                          ),
-                          onPressed: _togglePaperMode,
-                        ),
-                        IconButton(
-                          tooltip: 'الفاصل المرجعي',
-                          icon: Icon(
-                            isBookmarked
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            color: isBookmarked
-                                ? const Color(0xFFB91C1C)
-                                : (_warmPaperMode ? Colors.black87 : Colors.white),
-                          ),
-                          onPressed: _toggleBookmark,
+                        Row(
+                          children: [
+                            IconButton(
+                              tooltip: _darkMushaf ? 'المظهر الفاتح' : 'المظهر الداكن',
+                              icon: Icon(
+                                _darkMushaf
+                                    ? Icons.light_mode_rounded
+                                    : Icons.dark_mode_rounded,
+                                color: iconColor,
+                              ),
+                              onPressed: _toggleMushafMode,
+                            ),
+                            IconButton(
+                              tooltip: 'الفاصل المرجعي',
+                              icon: Icon(
+                                isBookmarked
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: isBookmarked
+                                    ? const Color(0xFFB91C1C)
+                                    : iconColor,
+                              ),
+                              onPressed: _toggleBookmark,
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
+                ),
+              ),
+            ),
+
+          // Floating Frosted-Glass Bottom Bar with Page Slider & Font Size (matching Ayah!)
+          if (_showChrome)
+            Positioned(
+              left: 14,
+              right: 14,
+              bottom: MediaQuery.of(context).padding.bottom + 12,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: glassBg,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: iconColor.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: Icon(Icons.text_decrease_rounded,
+                              size: 20, color: iconColor),
+                          onPressed: () => _changeFont(-1.5),
+                        ),
+                        Expanded(
+                          child: Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Slider(
+                              value: _currentPage.toDouble(),
+                              min: 1,
+                              max: quran.totalPagesCount.toDouble(),
+                              onChanged: (v) {
+                                final target = v.round();
+                                setState(() => _currentPage = target);
+                                _pageController.jumpToPage(target - 1);
+                              },
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.text_increase_rounded,
+                              size: 20, color: iconColor),
+                          onPressed: () => _changeFont(1.5),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
