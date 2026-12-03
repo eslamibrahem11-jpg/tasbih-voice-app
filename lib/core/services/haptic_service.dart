@@ -17,4 +17,7 @@ class HapticService {
       await HapticFeedback.heavyImpact();
     } catch (_) {}
   }
+  static Future<void> onQiblaAligned() async {
+    try { await HapticFeedback.lightImpact(); } catch (_) {}
+  }
 }
