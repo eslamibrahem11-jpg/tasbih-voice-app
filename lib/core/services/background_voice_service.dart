@@ -30,6 +30,7 @@ class BackgroundVoiceService {
   }
 
   static Future<void> start({int todayTotal = 0}) async {
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.iOS) return;
     if (kIsWeb) return;
     await init();
 

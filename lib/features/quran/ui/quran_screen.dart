@@ -668,9 +668,92 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
               child: SafeArea(
                 child: PageView.builder(
                   controller: _pageController,
-                  itemCount: quran.totalPagesCount,
-                  onPageChanged: (i) => setState(() => _currentPage = i + 1),
+                  itemCount: (MediaQuery.of(context).size.width >= 700 && MediaQuery.of(context).size.width > MediaQuery.of(context).size.height)
+                      ? (quran.totalPagesCount / 2).ceil()
+                      : quran.totalPagesCount,
+                  onPageChanged: (i) {
+                    final two = MediaQuery.of(context).size.width >= 700 && MediaQuery.of(context).size.width > MediaQuery.of(context).size.height;
+                    setState(() => _currentPage = two ? (i * 2 + 1) : (i + 1));
+                  },
                   itemBuilder: (context, index) {
+                    final isTwoPage = MediaQuery.of(context).size.width >= 700 && MediaQuery.of(context).size.width > MediaQuery.of(context).size.height;
+                    Widget buildOnePage(int pNum) {
+                      final pd = quran.getPageData(pNum);
+                      final jz = _juzForPage(pNum);
+                      final sn = pd.map((e) => quran.getSurahNameArabic(e['surah'] as int)).toSet().join(' و');
+                      final hz = _hizbLabelForPage(pNum);
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(_juzLabel(jz), style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, color: metaColor)),
+                                  Text(sn, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.w600, color: metaColor)),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: MediaQuery(
+                                  data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+                                  child: FittedBox(
+                                    fit: BoxFit.contain,
+                                    child: SizedBox(
+                                      width: 342,
+                                      child: qcf.QcfPage(pageNumber: pNum, theme: qcfTheme),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(hz, style: GoogleFonts.cairo(fontSize: 11, fontWeight: FontWeight.w600, color: metaColor)),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 1),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(color: accentColor.withValues(alpha: 0.55)),
+                                    ),
+                                    child: Text(_toArabicDigits(pNum), style: GoogleFonts.amiri(fontSize: 14, fontWeight: FontWeight.bold, color: metaColor)),
+                                  ),
+                                  const SizedBox(width: 48),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    if (isTwoPage) {
+                      final rightP = index * 2 + 1;
+                      final leftP = rightP + 1;
+                      return Row(
+                        children: [
+                          Expanded(child: buildOnePage(rightP)),
+                          Container(
+                            width: 8,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.black.withValues(alpha: _darkMushaf ? 0.45 : 0.12),
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: _darkMushaf ? 0.45 : 0.12),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(child: leftP <= quran.totalPagesCount ? buildOnePage(leftP) : const SizedBox.shrink()),
+                        ],
+                      );
+                    }
                     final pageNum = index + 1;
                     final pageData = quran.getPageData(pageNum);
                     final juz = _juzForPage(pageNum);
@@ -684,7 +767,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                       builder: (context, constraints) {
                         final maxPageWidth = math.min(
                           constraints.maxWidth,
-                          constraints.maxHeight * 0.72,
+                          constraints.maxWidth,
                         );
                         return Center(
                           child: SizedBox(
@@ -727,7 +810,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         child: FittedBox(
                                           fit: BoxFit.contain,
                                           child: SizedBox(
-                                            width: 393,
+                                            width: 342,
                                             child: qcf.QcfPage(
                                               pageNumber: pageNum,
                                               theme: qcfTheme,

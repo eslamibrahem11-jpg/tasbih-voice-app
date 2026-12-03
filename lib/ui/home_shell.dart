@@ -53,7 +53,7 @@ class _HomeShellState extends ConsumerState<HomeShell> {
         backgroundColor: Colors.transparent,
         extendBody: true,
         body: Padding(
-          padding: const EdgeInsets.only(top: 52),
+          padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 56),
           child: IndexedStack(index: _index, children: _screens),
         ),
         bottomNavigationBar: SafeArea(
