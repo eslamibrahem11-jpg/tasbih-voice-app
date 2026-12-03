@@ -704,11 +704,11 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                     fit: BoxFit.contain,
                                     child: MediaQuery(
   data: MediaQuery.of(context).copyWith(
-    size: const Size(390, 844),
+    size: const Size(392, 600),
     textScaler: TextScaler.noScaling,
   ),
   child: SizedBox(
-                                      width: 390,
+                                      width: 392,
                                       child: qcf.QcfPage(pageNumber: pNum, theme: qcfTheme),
                                     ),
 ),
@@ -815,13 +815,19 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         ),
                                         child: FittedBox(
                                           fit: BoxFit.contain,
-                                          child: SizedBox(
-                                            width: 342,
+                                          child: MediaQuery(
+  data: MediaQuery.of(context).copyWith(
+    size: const Size(392, 600),
+    textScaler: TextScaler.noScaling,
+  ),
+  child: SizedBox(
+                                            width: 392,
                                             child: qcf.QcfPage(
                                               pageNumber: pageNum,
                                               theme: qcfTheme,
                                             ),
                                           ),
+),
                                         ),
                                       ),
                                     ),
