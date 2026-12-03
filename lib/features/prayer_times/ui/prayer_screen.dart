@@ -202,7 +202,7 @@ class PrayerScreen extends ConsumerWidget {
                                     ),
                                   ),
     const SizedBox(height: 6),
-    _NextPrayerCountdown(target: bundle.nextPrayerTime!, lang: lang),
+    _NextPrayerCountdown(target: bundle.nextPrayerTime!, isArabic: lang.name.startsWith('ar')),
   ],
 ),
                               ],
@@ -266,8 +266,8 @@ class PrayerScreen extends ConsumerWidget {
 
 class _NextPrayerCountdown extends StatefulWidget {
   final DateTime target;
-  final String lang;
-  const _NextPrayerCountdown({required this.target, required this.lang});
+  final bool isArabic;
+  const _NextPrayerCountdown({required this.target, required this.isArabic});
   @override
   State<_NextPrayerCountdown> createState() => _NextPrayerCountdownState();
 }
@@ -293,7 +293,7 @@ class _NextPrayerCountdownState extends State<_NextPrayerCountdown> {
     final h = d.inHours.toString().padLeft(2, '0');
     final m = (d.inMinutes % 60).toString().padLeft(2, '0');
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    final lbl = widget.lang == 'ar' ? 'متبقي $h:$m:$s' : '$h:$m:$s';
+    final lbl = widget.isArabic ? 'متبقي $h:$m:$s' : '$h:$m:$s';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
       decoration: BoxDecoration(
