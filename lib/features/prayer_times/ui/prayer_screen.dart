@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../../../core/l10n/app_strings.dart';
 import 'package:adhan/adhan.dart';
 import 'package:flutter/material.dart';
@@ -189,7 +190,10 @@ class PrayerScreen extends ConsumerWidget {
                                   ),
                                 ),
                                 if (bundle.nextPrayerTime != null)
-                                  Text(
+                                  Column(
+  crossAxisAlignment: CrossAxisAlignment.end,
+  children: [
+    Text(
                                     formatter.format(bundle.nextPrayerTime!),
                                     style: const TextStyle(
                                       color: Colors.white,
@@ -197,6 +201,10 @@ class PrayerScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
+    const SizedBox(height: 6),
+    _NextPrayerCountdown(target: bundle.nextPrayerTime!, lang: lang),
+  ],
+),
                               ],
                             ),
                             const SizedBox(height: 8),
@@ -250,6 +258,56 @@ class PrayerScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class _NextPrayerCountdown extends StatefulWidget {
+  final DateTime target;
+  final String lang;
+  const _NextPrayerCountdown({required this.target, required this.lang});
+  @override
+  State<_NextPrayerCountdown> createState() => _NextPrayerCountdownState();
+}
+
+class _NextPrayerCountdownState extends State<_NextPrayerCountdown> {
+  Timer? _t;
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) {
+    var d = widget.target.difference(DateTime.now());
+    if (d.isNegative) d = Duration.zero;
+    final h = d.inHours.toString().padLeft(2, '0');
+    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    final lbl = widget.lang == 'ar' ? 'متبقي $h:$m:$s' : '$h:$m:$s';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.black26,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white30),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.timer_outlined, size: 13, color: Colors.white),
+          const SizedBox(width: 4),
+          Text(lbl, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
       ),
     );
   }

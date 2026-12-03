@@ -456,6 +456,7 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
     final linePaint = Paint()
       ..color = gold.withValues(alpha: isLight ? 0.22 : 0.18)
       ..strokeWidth = 0.9;
+    stringEndY = stringEndY + 46.0;
     canvas.drawLine(Offset(x, 0), Offset(x, stringEndY - 6), linePaint);
 
     final ringPaint = Paint()
@@ -619,7 +620,8 @@ class _IslamicArtBackgroundPainter extends CustomPainter {
       (0.92, 22.0),
     ];
     for (var i = 0; i < lanternLayout.length; i++) {
-      final (fx, topY) = lanternLayout[i];
+      final (fx, _baseTopY) = lanternLayout[i];
+      final topY = _baseTopY + 46.0;
       final isLit = i < litLanterns.length ? litLanterns[i] : false;
       _drawLantern(canvas, size.width * fx, topY, isLit, gold);
     }
