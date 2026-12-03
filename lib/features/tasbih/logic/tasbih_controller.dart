@@ -85,6 +85,7 @@ class TasbihController extends StateNotifier<TasbihState>
   bool _userWantsListening = false;
   final Map<String, int> _countedPerDhikrInUtterance = {};
   Timer? _restartTimer;
+  Timer? _watchdogTimer;
 
   TasbihController(this._scoreboardRepo, this._ref)
       : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
@@ -109,6 +110,7 @@ class TasbihController extends StateNotifier<TasbihState>
   Future<void> _resetSpeechSession() async {
     _userWantsListening = false;
     _restartTimer?.cancel();
+    _watchdogTimer?.cancel();
     _countedPerDhikrInUtterance.clear();
     unawaited(BackgroundVoiceService.stop());
     try {
@@ -132,6 +134,14 @@ class TasbihController extends StateNotifier<TasbihState>
   }
 
   void _handleSpeechError(dynamic err) {
+    // Auto-recover on mobile after transient notification/audio-focus interruptions
+    if (!kIsWeb && _userWantsListening) {
+      final msg = error.errorMsg.toLowerCase();
+      if (!msg.contains('permission')) {
+        _scheduleRestart();
+        return;
+      }
+    }
     final msg = err.errorMsg.toString();
     if (msg == 'aborted' || msg == 'not-allowed') {
       _userWantsListening = false;
@@ -411,6 +421,23 @@ class TasbihController extends StateNotifier<TasbihState>
     );
     await BackgroundVoiceService.start(todayTotal: state.todayTotal);
     await _beginSession();
+    if (!kIsWeb) {
+      _watchdogTimer?.cancel();
+      _watchdogTimer = Timer.periodic(const Duration(seconds: 3), (_) async {
+        if (!_userWantsListening) return;
+        if (!_speech.isListening) {
+          try {
+            await _speech.cancel();
+          } catch (_) {}
+          if (!_speechReady) {
+            await _warmUpSpeech();
+          }
+          if (_userWantsListening && _speechReady && !_speech.isListening) {
+            await _beginSession();
+          }
+        }
+      });
+    }
   }
 
   Future<void> _beginSession() async {
@@ -473,7 +500,8 @@ class TasbihController extends StateNotifier<TasbihState>
 
   void _scheduleRestart() {
     _restartTimer?.cancel();
-    _restartTimer = Timer(const Duration(milliseconds: 300), () {
+    _watchdogTimer?.cancel();
+    _restartTimer = Timer(const Duration(milliseconds: 950), () {
       if (_userWantsListening && !_speech.isListening) {
         _beginSession();
       }
@@ -483,6 +511,7 @@ class TasbihController extends StateNotifier<TasbihState>
   Future<void> stopListening() async {
     _userWantsListening = false;
     _restartTimer?.cancel();
+    _watchdogTimer?.cancel();
     _countedPerDhikrInUtterance.clear();
     unawaited(BackgroundVoiceService.stop());
     try {
@@ -502,6 +531,7 @@ class TasbihController extends StateNotifier<TasbihState>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _restartTimer?.cancel();
+    _watchdogTimer?.cancel();
     _speech.cancel();
     super.dispose();
   }

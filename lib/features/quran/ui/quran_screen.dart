@@ -720,9 +720,20 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                   ),
                                   Expanded(
                                     child: Center(
-                                      child: qcf.QcfPage(
-                                        pageNumber: pageNum,
-                                        theme: qcfTheme,
+                                      child: MediaQuery(
+                                        data: MediaQuery.of(context).copyWith(
+                                          textScaler: TextScaler.noScaling,
+                                        ),
+                                        child: FittedBox(
+                                          fit: BoxFit.contain,
+                                          child: SizedBox(
+                                            width: 393,
+                                            child: qcf.QcfPage(
+                                              pageNumber: pageNum,
+                                              theme: qcfTheme,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
