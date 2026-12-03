@@ -136,7 +136,7 @@ class TasbihController extends StateNotifier<TasbihState>
   void _handleSpeechError(dynamic err) {
     // Auto-recover on mobile after transient notification/audio-focus interruptions
     if (!kIsWeb && _userWantsListening) {
-      final msg = error.errorMsg.toLowerCase();
+      final msg = err.errorMsg.toLowerCase();
       if (!msg.contains('permission')) {
         _scheduleRestart();
         return;
