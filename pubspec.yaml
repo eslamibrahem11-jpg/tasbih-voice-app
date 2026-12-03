@@ -48,3 +48,6 @@ flutter:
       fonts:
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
+
+dependency_overrides:
+  device_info_plus: 11.5.0

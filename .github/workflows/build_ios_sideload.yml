@@ -28,3 +28,4 @@ jobs:
         with:
           name: Zad-iOS-Sideload-IPA
           path: Zad-iOS-Sideload.ipa
+
