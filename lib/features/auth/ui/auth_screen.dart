@@ -1,3 +1,4 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -62,6 +63,43 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         widget.onSuccess!();
       } else {
         Navigator.of(context).pop(true);
+      }
+    }
+  }
+
+    Future<void> _showForgotPasswordDialog() async {
+    final ctrl = TextEditingController(text: _emailCtrl.text.trim());
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إعادة تعيين كلمة المرور'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('إرسال الرابط')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    final email = ctrl.text.trim();
+    if (!email.contains('@')) return;
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'https://eslamibrahem11-jpg.github.io/tasbih-voice-app/reset-password.html',
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني ✉️')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الإرسال: $e')));
       }
     }
   }
@@ -158,7 +196,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             ? 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل'
                             : null,
                       ),
-                      if (_error != null) ...[
+                      if (_isLogin) Align(alignment: AlignmentDirectional.centerEnd, child: TextButton(onPressed: _showForgotPasswordDialog, child: const Text('نسيت كلمة المرور؟'))),
+                if (_error != null) ...[
                         const SizedBox(height: 14),
                         Text(
                           _error!,

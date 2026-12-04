@@ -47,3 +47,4 @@ app.*.map.json
 *.jks
 android/key.properties
 zad-release-backup.txt
+*.apk
