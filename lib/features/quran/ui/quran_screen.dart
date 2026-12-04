@@ -697,14 +697,14 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                               ),
                             ),
                             Expanded(
-                              child: Center(
+                              child: SizedBox.expand(
                                 child: MediaQuery(
                                   data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
                                   child: FittedBox(
                                     fit: BoxFit.contain,
                                     child: SizedBox(
-  width: 314,
-  height: 595,
+  width: 372,
+  height: 665,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
@@ -824,7 +824,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                     ),
                                   ),
                                   Expanded(
-                                    child: Center(
+                                    child: SizedBox.expand(
                                       child: MediaQuery(
                                         data: MediaQuery.of(context).copyWith(
                                           textScaler: TextScaler.noScaling,
@@ -832,8 +832,8 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         child: FittedBox(
                                           fit: BoxFit.contain,
                                           child: SizedBox(
-  width: 314,
-  height: 595,
+  width: 372,
+  height: 665,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
