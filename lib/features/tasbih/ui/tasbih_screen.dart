@@ -781,14 +781,13 @@ class _TasbihScreenState extends ConsumerState<TasbihScreen>
                 height: 58,
                 child: FilledButton.icon(
                   style: FilledButton.styleFrom(
-                    backgroundColor: state.isListening
-                        ? Colors.redAccent
-                        : themePreset.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                  ),
+            backgroundColor: state.isListening ? Colors.redAccent : (themePreset.primary.computeLuminance() > 0.65 ? const Color(0xFF282D35) : themePreset.primary),
+            foregroundColor: Colors.white,
+            elevation: (!state.isListening && themePreset.primary.computeLuminance() > 0.65) ? 4 : 0,
+            shadowColor: Colors.black54,
+            side: (!state.isListening && themePreset.primary.computeLuminance() > 0.65) ? const BorderSide(color: Color(0x66E2E8F0), width: 1.2) : BorderSide.none,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          ),
                   onPressed: controller.toggleVoiceListening,
                   icon: Icon(
                     state.isListening ? Icons.stop_rounded : Icons.mic_rounded,
