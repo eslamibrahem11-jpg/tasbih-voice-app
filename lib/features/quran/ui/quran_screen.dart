@@ -702,15 +702,31 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                   data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
                                   child: FittedBox(
                                     fit: BoxFit.contain,
-                                    child: MediaQuery(
+                                    child: SizedBox(
+  width: 352,
+  height: 700,
+  child: OverflowBox(
+    minWidth: 392,
+    maxWidth: 392,
+    minHeight: 700,
+    maxHeight: 700,
+    child: ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(
+        scrollbars: false,
+        physics: const NeverScrollableScrollPhysics(),
+      ),
+      child: MediaQuery(
   data: MediaQuery.of(context).copyWith(
-    size: const Size(392, 600),
+    size: const Size(392, 700),
     textScaler: TextScaler.noScaling,
   ),
   child: SizedBox(
                                       width: 392,
-                                      child: qcf.QcfPage(pageNumber: pNum, theme: qcfTheme),
+                                      child: qcf.QcfPage(h: 0.86, pageNumber: pNum, theme: qcfTheme),
                                     ),
+),
+    ),
+  ),
 ),
                                   ),
                                 ),
@@ -815,18 +831,34 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         ),
                                         child: FittedBox(
                                           fit: BoxFit.contain,
-                                          child: MediaQuery(
+                                          child: SizedBox(
+  width: 352,
+  height: 700,
+  child: OverflowBox(
+    minWidth: 392,
+    maxWidth: 392,
+    minHeight: 700,
+    maxHeight: 700,
+    child: ScrollConfiguration(
+      behavior: ScrollConfiguration.of(context).copyWith(
+        scrollbars: false,
+        physics: const NeverScrollableScrollPhysics(),
+      ),
+      child: MediaQuery(
   data: MediaQuery.of(context).copyWith(
-    size: const Size(392, 600),
+    size: const Size(392, 700),
     textScaler: TextScaler.noScaling,
   ),
   child: SizedBox(
                                             width: 392,
-                                            child: qcf.QcfPage(
+                                            child: qcf.QcfPage(h: 0.86, 
                                               pageNumber: pageNum,
                                               theme: qcfTheme,
                                             ),
                                           ),
+),
+    ),
+  ),
 ),
                                         ),
                                       ),
