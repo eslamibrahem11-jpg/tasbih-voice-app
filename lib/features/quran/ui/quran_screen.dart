@@ -462,6 +462,25 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
     _loadPrefs();
   }
 
+  bool _syncedInitialSpread = false;
+
+  bool _isTwoPageLayout(BuildContext ctx) {
+    final sz = MediaQuery.of(ctx).size;
+    return sz.width >= 700 && sz.width > sz.height;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_syncedInitialSpread) {
+      _syncedInitialSpread = true;
+      if (_isTwoPageLayout(context)) {
+        _pageController.dispose();
+        _pageController = PageController(initialPage: (_currentPage - 1) ~/ 2);
+      }
+    }
+  }
+
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     if (mounted) {
@@ -1050,7 +1069,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                             onChanged: (v) {
                               final target = v.round();
                               setState(() => _currentPage = target);
-                              _pageController.jumpToPage(target - 1);
+                              _pageController.jumpToPage(_isTwoPageLayout(context) ? (target - 1) ~/ 2 : (target - 1));
                             },
                           ),
                         ),
