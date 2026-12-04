@@ -703,14 +703,14 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                   child: FittedBox(
                                     fit: BoxFit.contain,
                                     child: SizedBox(
-  width: 352,
-  height: 700,
+  width: 314,
+  height: 595,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
     minHeight: 700,
     maxHeight: 700,
-    child: ScrollConfiguration(
+    child: IgnorePointer(child: ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         scrollbars: false,
         physics: const NeverScrollableScrollPhysics(),
@@ -725,7 +725,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                       child: qcf.QcfPage(h: 0.86, pageNumber: pNum, theme: qcfTheme),
                                     ),
 ),
-    ),
+    )),
   ),
 ),
                                   ),
@@ -832,14 +832,14 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         child: FittedBox(
                                           fit: BoxFit.contain,
                                           child: SizedBox(
-  width: 352,
-  height: 700,
+  width: 314,
+  height: 595,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
     minHeight: 700,
     maxHeight: 700,
-    child: ScrollConfiguration(
+    child: IgnorePointer(child: ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         scrollbars: false,
         physics: const NeverScrollableScrollPhysics(),
@@ -857,7 +857,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                             ),
                                           ),
 ),
-    ),
+    )),
   ),
 ),
                                         ),
