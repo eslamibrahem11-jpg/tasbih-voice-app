@@ -703,13 +703,13 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                   child: FittedBox(
                                     fit: BoxFit.contain,
                                     child: SizedBox(
-  width: 372,
-  height: 665,
+  width: 378,
+  height: 724,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
-    minHeight: 700,
-    maxHeight: 700,
+    minHeight: 720,
+    maxHeight: 720,
     child: IgnorePointer(child: ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         scrollbars: false,
@@ -717,7 +717,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
       ),
       child: MediaQuery(
   data: MediaQuery.of(context).copyWith(
-    size: const Size(392, 700),
+    size: const Size(392, 720),
     textScaler: TextScaler.noScaling,
   ),
   child: SizedBox(
@@ -832,13 +832,13 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
                                         child: FittedBox(
                                           fit: BoxFit.contain,
                                           child: SizedBox(
-  width: 372,
-  height: 665,
+  width: 378,
+  height: 724,
   child: OverflowBox(
     minWidth: 392,
     maxWidth: 392,
-    minHeight: 700,
-    maxHeight: 700,
+    minHeight: 720,
+    maxHeight: 720,
     child: IgnorePointer(child: ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         scrollbars: false,
@@ -846,7 +846,7 @@ class _MushafReaderScreenState extends State<_MushafReaderScreen> {
       ),
       child: MediaQuery(
   data: MediaQuery.of(context).copyWith(
-    size: const Size(392, 700),
+    size: const Size(392, 720),
     textScaler: TextScaler.noScaling,
   ),
   child: SizedBox(
