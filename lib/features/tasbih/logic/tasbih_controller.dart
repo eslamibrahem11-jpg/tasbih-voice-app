@@ -237,7 +237,7 @@ class TasbihController extends StateNotifier<TasbihState>
         title: title,
         subtitle: 'ذكر مخصص',
         defaultTarget: m['target'] as int,
-        voiceVariants: [title, title.replaceAll(' ', '')],
+        voiceVariants: _buildCustomVariants(title),
       );
     }).toList();
     state = state.copyWith(presets: [...kDefaultDhikrPresets, ...custom]);
@@ -259,7 +259,7 @@ class TasbihController extends StateNotifier<TasbihState>
       title: clean,
       subtitle: 'ذكر مخصص',
       defaultTarget: target,
-      voiceVariants: [clean, clean.replaceAll(' ', '')],
+      voiceVariants: _buildCustomVariants(clean),
     );
     final updated = [...state.presets, preset];
     state = state.copyWith(
@@ -469,17 +469,32 @@ class TasbihController extends StateNotifier<TasbihState>
         final words = result.recognizedWords;
         state = state.copyWith(lastTranscript: words);
 
-        // Scan ALL dhikr presets simultaneously and route each to its own counter!
-        for (final preset in state.presets) {
-          final matchedTotal = ArabicNormalizer.countOccurrences(
-            words,
-            preset.voiceVariants,
-          );
-          final alreadyCounted = _countedPerDhikrInUtterance[preset.id] ?? 0;
+        // If user selected a custom dhikr, check it FIRST with smart fuzzy Arabic matching
+        bool handledActiveCustom = false;
+        if (state.activeDhikr.id.startsWith('custom_')) {
+          final cp = state.activeDhikr;
+          final matchedTotal = _countCustomMatches(words, cp);
+          final alreadyCounted = _countedPerDhikrInUtterance[cp.id] ?? 0;
           if (matchedTotal > alreadyCounted) {
             final delta = matchedTotal - alreadyCounted;
-            _countedPerDhikrInUtterance[preset.id] = matchedTotal;
-            incrementBy(delta, forPreset: preset);
+            _countedPerDhikrInUtterance[cp.id] = matchedTotal;
+            incrementBy(delta, forPreset: cp);
+            handledActiveCustom = true;
+          }
+        }
+
+        // Scan ALL dhikr presets simultaneously and route each to its own counter!
+        if (!handledActiveCustom) {
+          for (final preset in state.presets) {
+            final matchedTotal = preset.id.startsWith('custom_')
+                ? _countCustomMatches(words, preset)
+                : ArabicNormalizer.countOccurrences(words, preset.voiceVariants);
+            final alreadyCounted = _countedPerDhikrInUtterance[preset.id] ?? 0;
+            if (matchedTotal > alreadyCounted) {
+              final delta = matchedTotal - alreadyCounted;
+              _countedPerDhikrInUtterance[preset.id] = matchedTotal;
+              incrementBy(delta, forPreset: preset);
+            }
           }
         }
 
@@ -542,3 +557,84 @@ final tasbihControllerProvider =
   final repo = ref.watch(scoreboardRepoProvider);
   return TasbihController(repo, ref);
 });
+
+
+String _normArCustom(String input) {
+  return input
+      .replaceAll(RegExp(r'[\u064B-\u065F\u0670\u0640]'), '')
+      .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
+      .replaceAll('ة', 'ه')
+      .replaceAll('ى', 'ي')
+      .replaceAll('ؤ', 'و')
+      .replaceAll('ئ', 'ي')
+      .replaceAll(RegExp(r'[^\u0621-\u064A0-9a-zA-Z\s]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim()
+      .toLowerCase();
+}
+
+List<String> _buildCustomVariants(String raw) {
+  final norm = _normArCustom(raw);
+  final out = <String>{raw.trim(), norm, norm.replaceAll(' ', '')};
+  final words = norm.split(' ').where((w) => w.isNotEmpty).toList();
+  if (words.length >= 2) {
+    out.add(words.join(' '));
+  }
+  return out.where((e) => e.isNotEmpty).toList();
+}
+
+bool _wordsSimilar(String a, String b) {
+  if (a == b) return true;
+  if (a.length >= 4 && b.length >= 4) {
+    if (a.contains(b) || b.contains(a)) return true;
+  }
+  if ((a.length - b.length).abs() > 1 || a.length < 3 || b.length < 3) return false;
+  int diff = 0, i = 0, j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] == b[j]) {
+      i++; j++;
+    } else {
+      diff++;
+      if (diff > 1) return false;
+      if (a.length > b.length) i++;
+      else if (b.length > a.length) j++;
+      else { i++; j++; }
+    }
+  }
+  return diff <= 1;
+}
+
+int _countCustomMatches(String transcript, DhikrPreset preset) {
+  final direct = ArabicNormalizer.countOccurrences(transcript, preset.voiceVariants);
+  final tNorm = _normArCustom(transcript);
+  final pNorm = _normArCustom(preset.title);
+  if (tNorm.isEmpty || pNorm.isEmpty) return direct;
+  final tWords = tNorm.split(' ').where((w) => w.isNotEmpty).toList();
+  final pWords = pNorm.split(' ').where((w) => w.isNotEmpty).toList();
+  if (pWords.isEmpty || tWords.isEmpty) return direct;
+
+  int fuzzy = 0;
+  if (pWords.length == 1) {
+    for (final tw in tWords) {
+      if (_wordsSimilar(tw, pWords[0])) fuzzy++;
+    }
+  } else {
+    final needed = (pWords.length * 0.65).ceil().clamp(2, pWords.length);
+    int idx = 0;
+    while (idx <= tWords.length - needed) {
+      final end = (idx + pWords.length + 1).clamp(0, tWords.length);
+      final window = tWords.sublist(idx, end);
+      int hits = 0;
+      for (final pw in pWords) {
+        if (window.any((tw) => _wordsSimilar(tw, pw))) hits++;
+      }
+      if (hits >= needed) {
+        fuzzy++;
+        idx += pWords.length;
+      } else {
+        idx++;
+      }
+    }
+  }
+  return fuzzy > direct ? fuzzy : direct;
+}
