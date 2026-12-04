@@ -86,6 +86,8 @@ class TasbihController extends StateNotifier<TasbihState>
   final Map<String, int> _countedPerDhikrInUtterance = {};
   Timer? _restartTimer;
   Timer? _watchdogTimer;
+  Timer? _androidZombieWatchdog;
+  DateTime _lastSpeechActivityAt = DateTime.now();
 
   TasbihController(this._scoreboardRepo, this._ref)
       : super(TasbihState(activeDhikr: kDefaultDhikrPresets.first)) {
@@ -317,6 +319,8 @@ class TasbihController extends StateNotifier<TasbihState>
   }
 
   void toggleNotifications() {
+    final nextEnabled = !state.notificationsEnabled;
+    if (nextEnabled) { NotificationService.scheduleDailyReminders(); } else { NotificationService.cancelDailyReminders(); }
     state = state.copyWith(notificationsEnabled: !state.notificationsEnabled);
   }
 
@@ -441,6 +445,20 @@ class TasbihController extends StateNotifier<TasbihState>
   }
 
   Future<void> _beginSession() async {
+    _lastSpeechActivityAt = DateTime.now();
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      _androidZombieWatchdog?.cancel();
+      _androidZombieWatchdog = Timer.periodic(const Duration(seconds: 4), (_) async {
+        if (!_userWantsListening) return;
+        final idleSec = DateTime.now().difference(_lastSpeechActivityAt).inSeconds;
+        if (!_speech.isListening || idleSec >= 9) {
+          _lastSpeechActivityAt = DateTime.now();
+          try { await _speech.cancel(); } catch (_) {}
+          await Future.delayed(const Duration(milliseconds: 350));
+          if (_userWantsListening) _beginSession();
+        }
+      });
+    }
     _countedPerDhikrInUtterance.clear();
     String localeId = kIsWeb ? 'ar-EG' : 'ar_EG';
 
@@ -467,6 +485,7 @@ class TasbihController extends StateNotifier<TasbihState>
       pauseFor: const Duration(seconds: 30),
       onResult: (result) {
         final words = result.recognizedWords;
+        _lastSpeechActivityAt = DateTime.now();
         state = state.copyWith(lastTranscript: words);
 
         // If user selected a custom dhikr, check it FIRST with smart fuzzy Arabic matching
@@ -525,6 +544,7 @@ class TasbihController extends StateNotifier<TasbihState>
 
   Future<void> stopListening() async {
     _userWantsListening = false;
+    _androidZombieWatchdog?.cancel();
     _restartTimer?.cancel();
     _watchdogTimer?.cancel();
     _countedPerDhikrInUtterance.clear();
